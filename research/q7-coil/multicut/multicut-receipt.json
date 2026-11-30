@@ -1,0 +1,50 @@
+{
+  "2": {
+    "endpoint_orbits": 5,
+    "searched": 5,
+    "endpoint_catalogue_sha256": "29d6fae323db14b8ad2c5ef3a0700c1c071ff71432266e6908b98ef54a97b53d",
+    "native_calls": 236883465,
+    "forests": 40589188,
+    "max_facet_vertices": 27,
+    "forbidden_total": 50,
+    "checked_pairs": 10370311488,
+    "matching": 0
+  },
+  "4": {
+    "endpoint_orbits": 56,
+    "searched": 56,
+    "endpoint_catalogue_sha256": "038ba03ca779f0bc49e971aef270e3b485c33992336ea4840b0d4df06d7e5e3e",
+    "native_calls": 295409983,
+    "forests": 44228708,
+    "max_facet_vertices": 28,
+    "forbidden_total": 50,
+    "checked_pairs": 644356036,
+    "matching": 0
+  },
+  "6": {
+    "endpoint_orbits": 742,
+    "searched": 742,
+    "endpoint_catalogue_sha256": "0e169c698d8a93026acf4bce490b81f57a4476619bba6bc1690a4f1c2e9a20df",
+    "native_calls": 430694395,
+    "forests": 54234421,
+    "max_facet_vertices": 28,
+    "forbidden_total": 50,
+    "checked_pairs": 100155211,
+    "matching": 0
+  },
+  "8": {
+    "endpoint_orbits": 6714,
+    "searched": 2718,
+    "endpoint_catalogue_sha256": "38bd868b718a14dcec33bb0ea928337b820bdccc73ead3af7b4c0b538d231db1",
+    "native_calls": 137113975,
+    "forests": 9443137,
+    "max_facet_vertices": 28,
+    "forbidden_total": 56,
+    "checked_pairs": 45959,
+    "matching": 0
+  },
+  "positive": {
+    "vertices": 48,
+    "transitions": "012031041524104513526351301231536240630132035136"
+  }
+}
