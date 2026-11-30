@@ -1,0 +1,26 @@
+{
+  "sha256": "45d8788545a7df8c5858ea423cb572b0c10d54897bc20af6aaeb4f3cedd83c4b",
+  "bytes": 50493,
+  "elapsed_s": 75.36879598400265,
+  "returncode": 0,
+  "max_rss_kib": 6897760,
+  "verdict": {
+    "file": "proofs/mo-500686.lean",
+    "type": "proof",
+    "problem": "mo-500686",
+    "ok": true,
+    "kind": "open",
+    "polarity": "disproof",
+    "theorem": "OMA.disproof",
+    "imports": "OMAStatements.S_mo_500686",
+    "errors": [],
+    "target": "type_of% @OMA.S_mo_500686.main",
+    "decl": "OMA.S_mo_500686.main",
+    "prerequisite": "statements/mo-500686.lean",
+    "verdict": "accepted",
+    "reason": "kernel accepted; axioms within propext, Classical.choice, Quot.sound",
+    "log": "'OMA.disproof' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  },
+  "pinned_main": "97716dcfbdc5f533b0b99c78eac14e7586b338ec",
+  "prerequisite_blob": "5ed07e4a6aab182d42c4d4f15ec4cd03c60e6fca"
+}
