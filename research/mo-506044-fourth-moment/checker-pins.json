@@ -1,0 +1,17 @@
+{
+  "main": "5f4af7697f40b57043bdab3ac96d1594577bc2c3",
+  "files": {
+    "tools/check.sh": "573f0c22a8b533a220dc66b3b3f1bacae5236866",
+    "tools/lint.py": "aa0862b9f15919634301a7a48850c241c65106a3",
+    "tools/oma_audit.lean": "88d66374165cc645261df6e5549d4f2570cbef80",
+    "tools/large_proofs.txt": "709695ceb1ef95b24292e070808ff7fe9ea7ca8f",
+    "tools/prooflen.py": "989a33b2cd9cbda33b76a0ce6d33d7b39129a264",
+    "data/catalog.json": "a9ce8999fa8f93813d0477e74a15f82f63133996",
+    "data/extra.json": "59b2553869490d189666e27e2829ef474745ade8",
+    "data/extra2.json": "a33e4e9b343c96ce37932644722ab4da95956c77",
+    "data/extra3.json.gz": "7668ef6da2e272c866a4a99fba4a81da7de9c635",
+    "data/placeholders.json": "c7e3a90b0b2fa2534c58799709dbd2416c98ab3a",
+    "statements/mo-506044.lean": "36c9037a5ba09ced794db117f20c6a2db5a5840b"
+  },
+  "fc": "9097e2f90e66d2f6244209cb1c07f7120d17ec53"
+}
