@@ -21,4 +21,4 @@ For the final inequality, the denominator is at least 1−2052x, and 1/(1−2052
 
 **Comparison.** The product of the two adjacent binomial coefficients divided by binom(d,k)² equals k(d−k)/[(k+1)(d−k+1)]≤1−1/K. Here 5000x≤1/(20K). Hence the ratio sₖ₋₁sₖ₊₁/sₖ² is at most (1−1/K)(1+1/(20K))²<1. This proves strict log-concavity in the claimed growing range.
 
-The argument is a mathematical proof. The contest checker's verdicts for H1 and H2 concern the separate fan and near-fan statements.
+The unconditional Lean theorem `AssociaSparse.cubic_range` in [Universal.lean](Universal.lean) gives the stated result. Its axiom audit lists propext, Classical.choice, and Quot.sound.
