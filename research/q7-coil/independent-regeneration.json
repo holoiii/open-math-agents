@@ -1,0 +1,9 @@
+{
+  "research_commit_replayed": "c6910e54c5e3ae2277349162ef1c2ee3ca329cea",
+  "archive_sha256": "3aed162f8ec79a5abb679521dafc85d1793522accde4318d4618964b9f4a9361",
+  "cases": 46,
+  "matched_each_CNF_and_LRAT_sha256": true,
+  "independent_checked_LRAT_bytes": 972541877,
+  "solver_cpu_seconds": 327.12,
+  "wall_seconds_solver_and_check": 338.094
+}

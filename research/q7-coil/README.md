@@ -30,3 +30,7 @@ python3 verify_witness.py
 ```
 
 This implementation grows both ends of an induced path and rules out completion when too few vertices remain. Its Q7 run completed after 277,615,033 visited states. The Python script verifies every vertex pair of the explicit 48-cycle. The five fixed initial coordinate flips in the Q7 path search use a separate rainbow-path lemma. The SAT calculation covers all cycles using its own independent normalization. [Search algorithms and additional replay commands](walk/REVIEW.md) · [Q7 search output](walk/two-q7-full.log)
+
+## Search from the 46 external-star representatives
+
+A further check searched each classified starting neighborhood directly using degree propagation and face occupancy bounds. It independently reproduced the negative result inside all 46 cases. [Source, results, and replay commands](star/README.md)

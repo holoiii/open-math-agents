@@ -1,0 +1,20 @@
+dimension 7 threshold 50 maxstar 5 star classes 18
+row 0 nodes 7400370
+row 1 nodes 8943514
+row 2 nodes 14570750
+row 3 nodes 23561421
+row 4 nodes 3631635
+row 5 nodes 9181874
+row 6 nodes 16011836
+row 7 nodes 13470881
+row 8 nodes 15187575
+row 9 nodes 8820962
+row 10 nodes 17596849
+row 11 nodes 3582421
+row 12 nodes 12103780
+row 13 nodes 23313597
+row 14 nodes 13498239
+row 15 nodes 2215516
+row 16 nodes 2454956
+row 17 nodes 18
+done 18 nodes 195546194 degree 28352583 face 73841859 card 18317252 cycle 0 conn 5058707 ms 558821 answer 0:0

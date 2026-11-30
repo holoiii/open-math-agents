@@ -1,0 +1,26 @@
+dimension 7 threshold 50 maxstar 4 star classes 24
+row 0 nodes 19494376
+row 1 nodes 25642319
+row 2 nodes 23538201
+row 3 nodes 43562023
+row 4 nodes 37781727
+row 5 nodes 49304562
+row 6 nodes 10660007
+row 7 nodes 24137327
+row 8 nodes 26960686
+row 9 nodes 42811128
+row 10 nodes 31728659
+row 11 nodes 45427317
+row 12 nodes 12859081
+row 13 nodes 15402359
+row 14 nodes 44098167
+row 15 nodes 53611092
+row 16 nodes 20061797
+row 17 nodes 41080336
+row 18 nodes 42853847
+row 19 nodes 60590504
+row 20 nodes 1363835
+row 21 nodes 6525167
+row 22 nodes 11118217
+row 23 nodes 22974056
+done 24 nodes 713586790 degree 86955933 face 302881006 card 48436080 cycle 0 conn 24469000 ms 2391049 answer 0:0

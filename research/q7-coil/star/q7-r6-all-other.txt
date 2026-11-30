@@ -1,0 +1,9 @@
+dimension 7 threshold 50 maxstar 6 star classes 4
+row 1 nodes 8805210
+done 1 nodes 8805210 degree 2814399 card 2837511 cycle 0 conn 24582 ms 7528 answer 0:0
+dimension 7 threshold 50 maxstar 6 star classes 4
+row 2 nodes 5057655
+done 1 nodes 5057655 degree 1611357 card 1673023 cycle 0 conn 9305 ms 4282 answer 0:0
+dimension 7 threshold 50 maxstar 6 star classes 4
+row 3 nodes 13
+done 1 nodes 13 degree 0 card 8 cycle 0 conn 0 ms 0 answer 0:0
