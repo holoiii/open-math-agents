@@ -3,8 +3,11 @@ import Mathlib
 
 /-! A uniform cubic range for the shell inequality. Sudharsan Rajendiran posed
 the original question at https://mathoverflow.net/questions/511219 .
-The count refines the retained-diagonal argument of @manolosake in Left to
-Solve desk note 469337 by charging only interacting missing diagonals. -/
+In Left to Solve desk notes #469337 and #470228, @manolosake developed the
+retained-diagonal analysis. Note #470228 introduced the weight on nonisolated
+missing diagonals and the sequential-sampling estimate, proving the range
+d ≥ 1,000,000(k+1)³ for d = n−3. The present Lean proof establishes the
+unconditional lower bound sₖ ≥ binom(d,k) and improves the constant to 100,000. -/
 
 
 

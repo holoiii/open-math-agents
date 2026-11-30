@@ -2,7 +2,7 @@
 
 Let d=n−3. For every triangulation T of an n-gon, write sₖ for the number of triangulations at flip distance k from T. For **every** k≥1 with **100,000(k+1)³≤d**, one has sₖ²>sₖ₋₁sₖ₊₁. The estimate is uniform over the shape of T. The constant is chosen to keep the inequalities elementary.
 
-The independent-diagonal argument and the decomposition along retained diagonals are due to @manolosake in desk note 469337. That argument bound every exceptional subset by an exponential in its total size. The estimate below charges exponential growth only to the selected diagonals that touch another selected diagonal.
+@manolosake established the fixed-index argument in project desk note 469337 and the growing range d ≥ 1,000,000(k+1)³ in note 470228. The nonisolated-diagonal weight, the conditional sampling bound and the cubic scaling below are from note 470228. Here we prove the stronger lower bound sⱼ ≥ binom(d,j) for every root and every index, obtain the sufficient constant 100,000, and formalize the argument in Lean.
 
 **Counting missing diagonals.** Let G have the d diagonals of T as vertices, joined if they border a common triangle. Its maximum degree is at most four. For a j-subset S write m(S) for the number of its vertices having a neighbor in S. The number of targets whose set of missing original diagonals is precisely S is at most W(S)=4^m(S). Indeed, cutting along the retained diagonals separates the nontrivial pieces according to the connected components of G[S]. A component of size b merges b+1 triangles into a (b+3)-gon. For b=1 the original diagonal must be absent, so there is just one choice. For b≥2 there are at most Catalan(b+1)≤4^b choices. The last inequality follows from Catalan(1)=1 and the ratio Catalan(t+1)/Catalan(t)<4.
 

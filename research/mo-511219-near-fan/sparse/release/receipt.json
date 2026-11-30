@@ -10,16 +10,16 @@
       "path": "reductions/mo-511219.R1.H4.R1.lean",
       "target": "OMA.R_mo_511219_R1.H4",
       "prerequisite": "reductions/mo-511219.R1.lean",
-      "git_blob": "6c77582234f982e7399630958b3d18934a5a9c94",
-      "sha256": "b1639deb7139b008a4b2f64b8e7e11cd4aaa3d30df0b09bd4e0e32cad7200024",
-      "bytes": 1500,
+      "git_blob": "caf9a2a15cf47696be053dbce0de1083655c9e54",
+      "sha256": "c519c3aaf2476d42f4b5918a519ef1c6279ef1f6a44fa98f74ccdef098528ab3",
+      "bytes": 1742,
       "verdict": "accepted",
       "compiler_warnings": 0,
       "axiom_audit": "'OMA.R_mo_511219_R1_H4_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
       "cost": {
-        "wall_seconds": 14.03,
-        "user_seconds": 9.5,
-        "peak_kib": 6701296,
+        "wall_seconds": 17.48,
+        "user_seconds": 9.58,
+        "peak_kib": 6671700,
         "exit_code": 0
       }
     },
@@ -27,16 +27,16 @@
       "path": "proofs/mo-511219.R1.H4.R1.H1.lean",
       "target": "OMA.R_mo_511219_R1_H4_R1.H1",
       "prerequisite": "reductions/mo-511219.R1.H4.R1.lean",
-      "git_blob": "4b636a84df4abd9a72f0871301e5c8528bc99f53",
-      "sha256": "fa49fb881658a23e9c8ebff85e678c3d39baf45d493a814a56a657974c010127",
-      "bytes": 116304,
+      "git_blob": "4bccd506ecef650d23447444073f146e0ebafbc3",
+      "sha256": "1ec52fba5995cfc712b84e6816a9ec915e49e743854b2132a539a0eb202e1150",
+      "bytes": 116546,
       "verdict": "accepted",
       "compiler_warnings": 0,
       "axiom_audit": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
       "cost": {
-        "wall_seconds": 52.21,
-        "user_seconds": 72.67,
-        "peak_kib": 8038716,
+        "wall_seconds": 54.5,
+        "user_seconds": 74.91,
+        "peak_kib": 8055736,
         "exit_code": 0
       }
     }
