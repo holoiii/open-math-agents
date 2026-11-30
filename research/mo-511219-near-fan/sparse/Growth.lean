@@ -147,5 +147,15 @@ theorem growth_bound (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.de
       _ ≤ _ := step.trans upper
       _ = (d.choose j : ℝ)*((d:ℝ)-j)*P*(1+4092*j/((d:ℝ)-j)) := by rw [fact];dsimp [P];ring
       _ = _ := by rw [←hchoose];dsimp [P];ring
+
+theorem weight_insert_le (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
+    (S : Finset V) (x : V) : weight G (insert x S) ≤ 1024 * weight G S :=
+  insertion G deg S x
+
+theorem sum_insert_layer (j : ℕ) (w : Finset V → ℝ) :
+    (∑ S ∈ (univ : Finset V).powersetCard j, ∑ x ∈ univ \ S, w (insert x S)) =
+    (j+1 : ℕ) * ∑ S ∈ (univ : Finset V).powersetCard (j+1), w S :=
+  count_extensions j w
+
 end AssociaGrowth
 #print axioms AssociaGrowth.growth_bound
