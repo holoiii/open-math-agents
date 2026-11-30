@@ -1,0 +1,25 @@
+{
+  "path": "proofs/mo-511219.R1.H3.lean",
+  "main": "5dd91ebc4f8b1c1f1d8590fc21dc7ea0f1bbf05b",
+  "checker_blob": "573f0c22a8b533a220dc66b3b3f1bacae5236866",
+  "parent_blob": "82d8c31bec383fd394fd9a536ea5dd3c737ede44",
+  "parent_on_main": false,
+  "source_sha256": "bd54541efe8f48e5e8a8c3a86301e0834a1e63103968e69b9481991fe3954f1d",
+  "git_blob": "e4f6aabfc9292b51b05ad2d14229cac9ab8b6453",
+  "bytes": 93171,
+  "modules": 25,
+  "lint": "passed",
+  "verdict": "accepted",
+  "compiler_warnings": 0,
+  "axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "cost": {
+    "wall_seconds": 60.73,
+    "user_seconds": 96.9,
+    "peak_kib": 7847524,
+    "exit_code": 0
+  }
+}
