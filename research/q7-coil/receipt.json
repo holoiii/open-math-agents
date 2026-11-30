@@ -1,0 +1,67 @@
+{
+  "statement": "Every induced cycle in Q7 has at most 48 vertices.",
+  "kind": "exhaustive native CNF generation plus independently checked binary LRAT",
+  "solver": "CaDiCaL 2.1.2; -f --lrat",
+  "checker": "lrat-trim 0.2.0 commit 80f22c57fb2d74cb72210f5b334a1ffe2160a628; --no-trim",
+  "all": {
+    "cases": 46,
+    "raw_lrat_bytes": 972541877,
+    "zlib_level1_bytes": 524182463,
+    "dimacs_bytes": 28848639,
+    "conflicts": 8623413,
+    "solver_cpu_seconds": 360.51,
+    "wall_seconds_solver_and_check": 524.747,
+    "max_individual_wall_seconds": 41.118,
+    "max_individual_raw_bytes": 51867946
+  },
+  "by_maximum_star": {
+    "4": {
+      "cases": 24,
+      "raw_lrat_bytes": 623248016,
+      "zlib_level1_bytes": 340428883,
+      "dimacs_bytes": 15518146,
+      "conflicts": 5723957,
+      "solver_cpu_seconds": 253.57,
+      "wall_seconds_solver_and_check": 389.294,
+      "max_individual_wall_seconds": 41.118,
+      "max_individual_raw_bytes": 51867946
+    },
+    "5": {
+      "cases": 18,
+      "raw_lrat_bytes": 332919277,
+      "zlib_level1_bytes": 175411664,
+      "dimacs_bytes": 10972573,
+      "conflicts": 2779305,
+      "solver_cpu_seconds": 103.34,
+      "wall_seconds_solver_and_check": 130.511,
+      "max_individual_wall_seconds": 18.773,
+      "max_individual_raw_bytes": 40716447
+    },
+    "6": {
+      "cases": 4,
+      "raw_lrat_bytes": 16374584,
+      "zlib_level1_bytes": 8341916,
+      "dimacs_bytes": 2357920,
+      "conflicts": 120151,
+      "solver_cpu_seconds": 3.6,
+      "wall_seconds_solver_and_check": 4.942,
+      "max_individual_wall_seconds": 2.126,
+      "max_individual_raw_bytes": 7153144
+    }
+  },
+  "orbit_audit_sha256": "7bb8f47854cef2503a9a59006a2533f5591feb4a5910b54944df0a64db8f8d68",
+  "per_case_sha256": "6be8edb591ea9191331e032afb6e8a29d3dbaa3beebea946f888c26ce9bd4642",
+  "source_sha256": {
+    "cube_cnf.py": "d5647909d44f41eda583680b3ffd92dc6a94a0bdf0fe10cbce3b73898fef0f4e",
+    "strengthen.py": "a9fe6d17fb9c92a5d50f8876a7fd1e44cf1424a5634fdb5fa583381817e7c045",
+    "distance.py": "a3fee03be2d995f4caa765f7e067728bffecdbfab9542a275f6342f23f98f1e1",
+    "proofs.py": "ef426c34a10a4b726491ac536bab213c6fc053c9ed4aab51a1ad3b3fa99fef56",
+    "audit_orbits.py": "8f0dae86a823465dd7afe1f8517cb5936210526b2fdab0dce7fbbb11d24de7ec",
+    "lrat-trim.c": "44d2f7064a42d86d07e881829587df31bd7df5d35fc1bf5ac439aebcdbfde30a",
+    "lrat-trim.LICENSE": "fed6340aef9aca20fb84b0b1bba47dc3880660016a1b9b3b81b676ba0c9700f6",
+    "../star/seeds-4.txt": "71ad522cd5365f6c74171485c953ca6c98c96dd729709e3836e1066dad619083",
+    "../star/seeds-5.txt": "c1f6d285c6361853219857beef3949d734fd21c96f905d8731aecd0142500dae",
+    "../star/seeds-6.txt": "b6d4242ae93d2252ad892cf0c87362f0a5b659ef32dcd2bbd87a5c4ba404ef5b"
+  },
+  "trace_retention": "streamed through checker; per-case digests and exact regeneration sources retained"
+}

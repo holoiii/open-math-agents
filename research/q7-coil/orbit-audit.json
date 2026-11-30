@@ -1,0 +1,348 @@
+[
+  {
+    "star": 4,
+    "labeled": 1242,
+    "group": 144,
+    "classes": 24,
+    "orbits": [
+      {
+        "seed": 0,
+        "seedMask": 34889,
+        "independentRep": 2380,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 1,
+        "seedMask": 67657,
+        "independentRep": 2388,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 2,
+        "seedMask": 102473,
+        "independentRep": 6552,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 3,
+        "seedMask": 200777,
+        "independentRep": 6576,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 4,
+        "seedMask": 106569,
+        "independentRep": 6808,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 5,
+        "seedMask": 172105,
+        "independentRep": 6824,
+        "size": 144,
+        "stabilizer": 1
+      },
+      {
+        "seed": 6,
+        "seedMask": 39177,
+        "independentRep": 37196,
+        "size": 9,
+        "stabilizer": 16
+      },
+      {
+        "seed": 7,
+        "seedMask": 71945,
+        "independentRep": 37204,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 8,
+        "seedMask": 76041,
+        "independentRep": 39441,
+        "size": 18,
+        "stabilizer": 8
+      },
+      {
+        "seed": 9,
+        "seedMask": 141577,
+        "independentRep": 39457,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 10,
+        "seedMask": 72201,
+        "independentRep": 37460,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 11,
+        "seedMask": 137737,
+        "independentRep": 37476,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 12,
+        "seedMask": 110857,
+        "independentRep": 39704,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 13,
+        "seedMask": 176393,
+        "independentRep": 39720,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 14,
+        "seedMask": 209161,
+        "independentRep": 39728,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 15,
+        "seedMask": 221449,
+        "independentRep": 40496,
+        "size": 18,
+        "stabilizer": 8
+      },
+      {
+        "seed": 16,
+        "seedMask": 111113,
+        "independentRep": 43800,
+        "size": 36,
+        "stabilizer": 4
+      },
+      {
+        "seed": 17,
+        "seedMask": 176649,
+        "independentRep": 43816,
+        "size": 144,
+        "stabilizer": 1
+      },
+      {
+        "seed": 18,
+        "seedMask": 184841,
+        "independentRep": 44328,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 19,
+        "seedMask": 217609,
+        "independentRep": 44336,
+        "size": 72,
+        "stabilizer": 2
+      },
+      {
+        "seed": 20,
+        "seedMask": 111384,
+        "independentRep": 111384,
+        "size": 3,
+        "stabilizer": 48
+      },
+      {
+        "seed": 21,
+        "seedMask": 176920,
+        "independentRep": 111400,
+        "size": 24,
+        "stabilizer": 6
+      },
+      {
+        "seed": 22,
+        "seedMask": 185112,
+        "independentRep": 111912,
+        "size": 18,
+        "stabilizer": 8
+      },
+      {
+        "seed": 23,
+        "seedMask": 217880,
+        "independentRep": 111920,
+        "size": 36,
+        "stabilizer": 4
+      }
+    ]
+  },
+  {
+    "star": 5,
+    "labeled": 1361,
+    "group": 240,
+    "classes": 18,
+    "orbits": [
+      {
+        "seed": 0,
+        "seedMask": 297041,
+        "independentRep": 6808,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 1,
+        "seedMask": 559185,
+        "independentRep": 6824,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 2,
+        "seedMask": 854097,
+        "independentRep": 43824,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 3,
+        "seedMask": 919633,
+        "independentRep": 44336,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 4,
+        "seedMask": 368721,
+        "independentRep": 76568,
+        "size": 60,
+        "stabilizer": 4
+      },
+      {
+        "seed": 5,
+        "seedMask": 630865,
+        "independentRep": 78628,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 6,
+        "seedMask": 696401,
+        "independentRep": 77096,
+        "size": 60,
+        "stabilizer": 4
+      },
+      {
+        "seed": 7,
+        "seedMask": 376913,
+        "independentRep": 76584,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 8,
+        "seedMask": 639057,
+        "independentRep": 79016,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 9,
+        "seedMask": 991313,
+        "independentRep": 112176,
+        "size": 60,
+        "stabilizer": 4
+      },
+      {
+        "seed": 10,
+        "seedMask": 999505,
+        "independentRep": 120368,
+        "size": 60,
+        "stabilizer": 4
+      },
+      {
+        "seed": 11,
+        "seedMask": 862737,
+        "independentRep": 338736,
+        "size": 30,
+        "stabilizer": 8
+      },
+      {
+        "seed": 12,
+        "seedMask": 928273,
+        "independentRep": 339248,
+        "size": 120,
+        "stabilizer": 2
+      },
+      {
+        "seed": 13,
+        "seedMask": 936465,
+        "independentRep": 377968,
+        "size": 30,
+        "stabilizer": 8
+      },
+      {
+        "seed": 14,
+        "seedMask": 928785,
+        "independentRep": 347440,
+        "size": 60,
+        "stabilizer": 4
+      },
+      {
+        "seed": 15,
+        "seedMask": 1008145,
+        "independentRep": 386608,
+        "size": 20,
+        "stabilizer": 12
+      },
+      {
+        "seed": 16,
+        "seedMask": 1008657,
+        "independentRep": 452144,
+        "size": 20,
+        "stabilizer": 12
+      },
+      {
+        "seed": 17,
+        "seedMask": 1009200,
+        "independentRep": 1009200,
+        "size": 1,
+        "stabilizer": 240
+      }
+    ]
+  },
+  {
+    "star": 6,
+    "labeled": 645,
+    "group": 720,
+    "classes": 4,
+    "orbits": [
+      {
+        "seed": 0,
+        "seedMask": 1345633,
+        "independentRep": 44336,
+        "size": 360,
+        "stabilizer": 2
+      },
+      {
+        "seed": 1,
+        "seedMask": 1968225,
+        "independentRep": 412976,
+        "size": 180,
+        "stabilizer": 4
+      },
+      {
+        "seed": 2,
+        "seedMask": 1491041,
+        "independentRep": 185904,
+        "size": 90,
+        "stabilizer": 8
+      },
+      {
+        "seed": 3,
+        "seedMask": 1985569,
+        "independentRep": 1723696,
+        "size": 15,
+        "stabilizer": 48
+      }
+    ]
+  }
+]
