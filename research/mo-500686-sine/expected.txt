@@ -1,0 +1,4 @@
+Odd primes fixed: 412848
+Negative prime signs: 207681
+Prefix upper bound: -149976101/1000000000000000
+Full series upper bound: -199928303/3000000000000000
