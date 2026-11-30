@@ -8,7 +8,9 @@ In a convex polygon, let F be the triangulation whose diagonals all meet vertex 
 | Exactly one, and it is not (0,j) | h |
 | All other cases | h+1 |
 
-Here is a proof. Every flip creates at most one spoke. If U has a diagonal outside the fan, choose one of maximal width. Its endpoints are neighbors of 0, and flipping it creates a new spoke. Iterating reaches F in exactly h flips. If U already contains the specified ear, protect it during these flips. The ear has width two, the minimum possible. As long as another nonspoke remains, a maximal-width nonspoke can be chosen other than the ear. This reaches T in h−1 flips. If exactly one oblique diagonal is incident to j, flip it to the ear and then apply this construction. The remaining cases have a route through F of length h+1.
+Sudharsan Rajendiran gave the ordinary fan coefficient formula and its log-concavity in the original question. The one-flip distance classification and the ear correction extend that calculation.
+
+Every flip creates at most one spoke. If U has a diagonal outside the fan, choose one of maximal width. Its endpoints are neighbors of 0, and flipping it creates a new spoke. Iterating reaches F in exactly h flips. If U already contains the specified ear, protect it during these flips. The ear has width two, the minimum possible. As long as another nonspoke remains, a maximal-width nonspoke can be chosen other than the ear. This reaches T in h−1 flips. If exactly one oblique diagonal is incident to j, flip it to the ear and then apply this construction. The remaining cases have a route through F of length h+1.
 
 For the lower bound, assign discounts 2, 1, and 0 to the rows of the table respectively. The function h+1 minus the discount is zero at T and changes by at most one at each flip. In particular, if a flip inserts a spoke (0,c), both endpoints of the diagonal it removes must already be neighbors of 0. If j currently has no spoke and c differs from j, the flip leaves every incident diagonal at j in place. If c equals j, the new discount is zero. A flip between two nonspokes changes the incident count by at most one. The Lean proof derives these claims from the registered maximal-noncrossing-set definition of a triangulation.
 
@@ -23,3 +25,5 @@ The upstream reduction separates the exact metric statement, the coefficient enu
 [Original problem](https://mathoverflow.net/questions/511219)
 
 The algebraic derivation in [PROOF.md](normalized/PROOF.md) proves log-concavity of this polynomial for every allowable n, j and shell index, using exact coefficient certificates. It is a separate mathematical argument from the checker-accepted H1 Lean proof. The script near.py also independently compares the formula with breadth-first enumeration through the 11-gon.
+
+The unmodified project checker also accepted the full H2 enumeration. Its source proves the ballot-triangle formula, ear deletion and the two-sector product within Lean for every polygon size and shell. For general roots, [RANGE.md](sparse/RANGE.md) proves strict log-concavity whenever 100,000(k+1)³≤n−3. The geometric counting argument for this latter range is a paper proof; the accompanying Lean files record individual bounds.
