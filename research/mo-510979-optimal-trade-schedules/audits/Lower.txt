@@ -1,0 +1,5 @@
+'SwapSchedules.lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m7.641s
+user	0m4.809s
+sys	0m2.779s

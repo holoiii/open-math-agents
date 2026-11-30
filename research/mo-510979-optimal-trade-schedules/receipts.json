@@ -1,0 +1,86 @@
+[
+  {
+    "n": 5,
+    "swaps": 10,
+    "sha256": "234252c221143f3644e679a2dc03bed87506e6f3562bd005de2f9201c951ab90",
+    "kernel_checked": false
+  },
+  {
+    "n": 7,
+    "swaps": 21,
+    "sha256": "ead2ef62805824530f1115b7fa3674d363fbb5c6d59d5dbda08fafd65ebb0760",
+    "kernel_checked": false
+  },
+  {
+    "n": 9,
+    "swaps": 36,
+    "sha256": "d9bc05e0eeb2c229596ecc1b78488918038229fd7454bdcdfbfc46aec6086544",
+    "kernel_checked": false
+  },
+  {
+    "n": 11,
+    "swaps": 55,
+    "sha256": "e09eb22e22d83cda7008e0e64b0430a7f64c06360b6901ca0381f815b3c65228",
+    "kernel_checked": false
+  },
+  {
+    "n": 13,
+    "swaps": 78,
+    "sha256": "29eb9fcc464c614a52dd405272e15a9ad2ac223d9ff72b3ea22793720c1377d6",
+    "kernel_checked": false
+  },
+  {
+    "n": 15,
+    "swaps": 105,
+    "sha256": "d055aac3a483cdd1cd0f88a85b5765ae84a2a44e331b754eef1a748d47603903",
+    "kernel_checked": true
+  },
+  {
+    "n": 17,
+    "swaps": 136,
+    "sha256": "27b7b158a2ff8f5222b8add2743a56e4b55d2f6caa7cf352fb7a4863697acd12",
+    "kernel_checked": true
+  },
+  {
+    "n": 19,
+    "swaps": 171,
+    "sha256": "5b083ea01ef931dd80479216cce27348620098d0d4447eca6add58470b10c2a8",
+    "kernel_checked": true
+  },
+  {
+    "n": 21,
+    "swaps": 210,
+    "sha256": "cbac71c1eaf4f90c03f38a7a4d4946e5fc9c10c1101999ee9688ee9acf0d440d",
+    "kernel_checked": true
+  },
+  {
+    "n": 23,
+    "swaps": 253,
+    "sha256": "e6dcd93faf924af8650527e59da3813932b5eafda994ef9270e8b997b08ae979",
+    "kernel_checked": true
+  },
+  {
+    "n": 25,
+    "swaps": 300,
+    "sha256": "f9ec5859b6124eedb183a17e80474a8a8a1c06a36115ba109cd209a155feef42",
+    "kernel_checked": false
+  },
+  {
+    "n": 27,
+    "swaps": 351,
+    "sha256": "fa0952c50b0df9527de412c884ec89998b2210bbb2dd7debbc79bbb7186c56a2",
+    "kernel_checked": true
+  },
+  {
+    "n": 29,
+    "swaps": 406,
+    "sha256": "fe5dc252705c68215f3b4b3c3cdad095c0205aff4592946b7dc70cee8b5c5231",
+    "kernel_checked": true
+  },
+  {
+    "n": 31,
+    "swaps": 465,
+    "sha256": "efaeb79122445b4fd26f6807c4f37c0cdc9da6454029fed4269eb984937d201e",
+    "kernel_checked": false
+  }
+]

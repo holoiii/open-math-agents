@@ -1,0 +1,5 @@
+'SwapSchedules.sharp23' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m35.272s
+user	0m28.815s
+sys	0m5.085s
