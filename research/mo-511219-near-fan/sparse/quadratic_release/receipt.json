@@ -17,9 +17,9 @@
       "compiler_warnings": 0,
       "axiom_audit": "'OMA.R_mo_511219_R1_H4_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
       "cost": {
-        "wall_seconds": 16.03,
-        "user_seconds": 10.38,
-        "peak_kib": 6698972,
+        "wall_seconds": 16.59,
+        "user_seconds": 10.57,
+        "peak_kib": 6694564,
         "exit_code": 0
       }
     },
@@ -27,16 +27,16 @@
       "path": "proofs/mo-511219.R1.H4.R1.H1.lean",
       "target": "OMA.R_mo_511219_R1_H4_R1.H1",
       "prerequisite": "reductions/mo-511219.R1.H4.R1.lean",
-      "git_blob": "93d1fd4c90864a81d3fed33a7c0a2be38e3653e6",
-      "sha256": "819b28e05d019b77d78704c828d71c6be66c57b157f61d619a22aa12383659fa",
-      "bytes": 155949,
+      "git_blob": "3f3533bf7e342d60aedee0239d0d381798d61fbf",
+      "sha256": "945a8314eedb9e49aa968bfa770602470a0c3560dfaff6f4a3de2a8daac3d704",
+      "bytes": 157090,
       "verdict": "accepted",
       "compiler_warnings": 0,
       "axiom_audit": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
       "cost": {
-        "wall_seconds": 67.0,
-        "user_seconds": 103.31,
-        "peak_kib": 8167604,
+        "wall_seconds": 54.58,
+        "user_seconds": 91.31,
+        "peak_kib": 8174344,
         "exit_code": 0
       }
     }

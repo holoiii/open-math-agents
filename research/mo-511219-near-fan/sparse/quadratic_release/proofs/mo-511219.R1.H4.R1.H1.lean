@@ -3154,6 +3154,123 @@ theorem minFiber_le_weight {n} (hn : 3 ≤ n) (t : BT) (w : width t+1=n)
 end AssociaSparse
 
 
+namespace AssociaGrowth
+
+theorem normalize_coupling {d j : ℕ} (hj : j < d) {a b m : ℝ}
+    (h : |((j : ℝ) + 1) * b - ((d : ℝ) - j) * a| ≤ 4096 * j * m) :
+    |b / (d.choose (j + 1) : ℝ) - a / (d.choose j : ℝ)| ≤
+      4096 * j / ((d : ℝ) - j) * (m / (d.choose j : ℝ)) := by
+  have hd : 0 < (d : ℝ) - j := sub_pos.mpr (by exact_mod_cast hj)
+  have hc : 0 < (d.choose j : ℝ) := by exact_mod_cast Nat.choose_pos hj.le
+  have hn : 0 < (d.choose (j + 1) : ℝ) := by exact_mod_cast Nat.choose_pos hj
+  have step := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq d j)
+  simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub hj.le] at step
+  have ratio : b / (d.choose (j + 1) : ℝ) =
+      ((j : ℝ) + 1) * b / (((d : ℝ) - j) * d.choose j) := by
+    apply (div_eq_div_iff hn.ne' (mul_pos hd hc).ne').2
+    linear_combination -b * step
+  rw [ratio, show a / (d.choose j : ℝ) =
+      (((d : ℝ) - j) * a) / (((d : ℝ) - j) * d.choose j) by
+        field_simp, ← sub_div, abs_div, abs_of_pos (mul_pos hd hc)]
+  calc
+    _ ≤ (4096 * j * m) / (((d : ℝ) - j) * d.choose j) :=
+      div_le_div_of_nonneg_right h (mul_pos hd hc).le
+    _ = _ := by rw [div_mul_div_comm]
+
+end AssociaGrowth
+
+
+namespace AssociaGrowth
+
+open Finset
+open scoped Classical
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+noncomputable def layer (g : Finset V → ℝ) (j : ℕ) : ℝ :=
+  ∑ S ∈ (univ : Finset V).powersetCard j, g S
+
+/-- Only vertices adjacent to the old set can contribute a nonzero change. -/
+private theorem local_variation
+    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
+    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
+    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
+    (S : Finset V) :
+    ∑ x ∈ univ \ S, |g (insert x S) - g S| ≤ 4096 * S.card * weight G S := by
+  let D := univ \ S
+  let B := D.filter (fun x => ∃ y ∈ S, G.Adj x y)
+  have contain : B ⊆ S.biUnion (fun y => G.neighborFinset y) := by
+    intro x hx
+    obtain ⟨y,hy,hxy⟩ := (mem_filter.mp hx).2
+    exact mem_biUnion.mpr ⟨y,hy,(G.mem_neighborFinset _ _).mpr hxy.symm⟩
+  have size : B.card ≤ 4 * S.card := calc
+    _ ≤ _ := card_le_card contain
+    _ ≤ ∑ y ∈ S, (G.neighborFinset y).card := card_biUnion_le
+    _ ≤ ∑ _ ∈ S, 4 := sum_le_sum fun y _ => deg y
+    _ = _ := by simp [mul_comm]
+  have wpos : 0 ≤ weight G S := (hn S).trans (hb S)
+  calc
+    _ ≤ ∑ x ∈ D, if ∃ y ∈ S, G.Adj x y then 1024 * weight G S else 0 := by
+      apply sum_le_sum
+      intro x hx
+      by_cases bad : ∃ y ∈ S, G.Adj x y
+      · rw [if_pos bad, abs_le]
+        have hext := (hb (insert x S)).trans (weight_insert_le G deg S x)
+        constructor <;> linarith [hn (insert x S), hn S, hb S]
+      · simp [bad, stable S x (mem_sdiff.mp hx).2 bad]
+    _ = (B.card : ℝ) * (1024 * weight G S) := by
+      rw [← sum_filter]; simp [B]
+    _ ≤ _ := by
+      have nb : (B.card : ℝ) ≤ 4 * S.card := by exact_mod_cast size
+      calc
+        _ ≤ (4*S.card:ℝ) * (1024*weight G S) :=
+          mul_le_mul_of_nonneg_right nb (by positivity)
+        _ = _ := by ring
+
+theorem layer_coupling_raw
+    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
+    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
+    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
+    {j : ℕ} (hj : j < Fintype.card V) :
+    |((j:ℝ)+1)*layer g (j+1) - ((Fintype.card V:ℝ)-j)*layer g j| ≤ 4096*j*mass G j := by
+  let A := (univ : Finset V).powersetCard j
+  have constSum : (∑ S ∈ A, ∑ _x ∈ univ \ S, g S) = ((Fintype.card V:ℝ)-j)*layer g j := by
+    unfold layer; rw [mul_sum]; apply sum_congr rfl
+    intro S hS
+    have nd : (univ \ S).card = Fintype.card V - j := by
+      simp [card_sdiff_of_subset, (mem_powersetCard.mp hS).2]
+    simp [nd, Nat.cast_sub hj.le]
+  have newSum : (∑ S ∈ A, ∑ x ∈ univ \ S, g (insert x S)) = ((j:ℝ)+1)*layer g (j+1) := by
+    simpa only [layer, A, Nat.cast_add, Nat.cast_one] using sum_insert_layer j g
+  rw [← constSum, ← newSum, ← sum_sub_distrib]
+  calc
+    _ ≤ ∑ S ∈ A, |(∑ x ∈ univ \ S, g (insert x S)) - ∑ _x ∈ univ \ S, g S| :=
+      abs_sum_le_sum_abs _ _
+    _ ≤ ∑ S ∈ A, 4096*j*weight G S := by
+      apply sum_le_sum
+      intro S hS
+      rw [← sum_sub_distrib]
+      apply (abs_sum_le_sum_abs _ _).trans
+      simpa only [(mem_powersetCard.mp hS).2] using local_variation G deg g hn hb stable S
+    _ = _ := (mul_sum ..).symm
+
+
+/-- Uniformly sample a set of size `j` and one of its outside vertices.
+The resulting extension is uniform on the next layer. -/
+theorem layer_coupling
+    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
+    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
+    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
+    {j : ℕ} (hj : j < Fintype.card V) :
+    |layer g (j+1) / ((Fintype.card V).choose (j+1) : ℝ) -
+      layer g j / ((Fintype.card V).choose j : ℝ)| ≤
+      4096*j/((Fintype.card V:ℝ)-j)*(mass G j / ((Fintype.card V).choose j : ℝ)) :=
+  normalize_coupling hj (layer_coupling_raw G deg g hn hb stable hj)
+
+end AssociaGrowth
+
+
+
 namespace AssociaSparse
 open Finset
 
@@ -3305,160 +3422,59 @@ theorem quadratic_comparison (d k : ℕ) (s : ℕ → ℕ) (u : ℕ → ℝ)
 end AssociaSparse
 
 
-namespace AssociaGrowth
-
-theorem normalize_coupling {d j : ℕ} (hj : j < d) {a b m : ℝ}
-    (h : |((j : ℝ) + 1) * b - ((d : ℝ) - j) * a| ≤ 4096 * j * m) :
-    |b / (d.choose (j + 1) : ℝ) - a / (d.choose j : ℝ)| ≤
-      4096 * j / ((d : ℝ) - j) * (m / (d.choose j : ℝ)) := by
-  have hd : 0 < (d : ℝ) - j := sub_pos.mpr (by exact_mod_cast hj)
-  have hc : 0 < (d.choose j : ℝ) := by exact_mod_cast Nat.choose_pos hj.le
-  have hn : 0 < (d.choose (j + 1) : ℝ) := by exact_mod_cast Nat.choose_pos hj
-  have step := congrArg (Nat.cast : ℕ → ℝ) (Nat.choose_succ_right_eq d j)
-  simp only [Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_sub hj.le] at step
-  have ratio : b / (d.choose (j + 1) : ℝ) =
-      ((j : ℝ) + 1) * b / (((d : ℝ) - j) * d.choose j) := by
-    apply (div_eq_div_iff hn.ne' (mul_pos hd hc).ne').2
-    linear_combination -b * step
-  rw [ratio, show a / (d.choose j : ℝ) =
-      (((d : ℝ) - j) * a) / (((d : ℝ) - j) * d.choose j) by
-        field_simp, ← sub_div, abs_div, abs_of_pos (mul_pos hd hc)]
-  calc
-    _ ≤ (4096 * j * m) / (((d : ℝ) - j) * d.choose j) :=
-      div_le_div_of_nonneg_right h (mul_pos hd hc).le
-    _ = _ := by rw [div_mul_div_comm]
-
-end AssociaGrowth
-
-
-namespace AssociaGrowth
-
-open Finset
-open scoped Classical
-
-variable {V : Type*} [Fintype V] [DecidableEq V]
-
-noncomputable def layer (g : Finset V → ℝ) (j : ℕ) : ℝ :=
-  ∑ S ∈ (univ : Finset V).powersetCard j, g S
-
-/-- Only vertices adjacent to the old set can contribute a nonzero change. -/
-private theorem local_variation
-    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
-    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
-    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
-    (S : Finset V) :
-    ∑ x ∈ univ \ S, |g (insert x S) - g S| ≤ 4096 * S.card * weight G S := by
-  let D := univ \ S
-  let B := D.filter (fun x => ∃ y ∈ S, G.Adj x y)
-  have contain : B ⊆ S.biUnion (fun y => G.neighborFinset y) := by
-    intro x hx
-    obtain ⟨y,hy,hxy⟩ := (mem_filter.mp hx).2
-    exact mem_biUnion.mpr ⟨y,hy,(G.mem_neighborFinset _ _).mpr hxy.symm⟩
-  have size : B.card ≤ 4 * S.card := calc
-    _ ≤ _ := card_le_card contain
-    _ ≤ ∑ y ∈ S, (G.neighborFinset y).card := card_biUnion_le
-    _ ≤ ∑ _ ∈ S, 4 := sum_le_sum fun y _ => deg y
-    _ = _ := by simp [mul_comm]
-  have wpos : 0 ≤ weight G S := (hn S).trans (hb S)
-  calc
-    _ ≤ ∑ x ∈ D, if ∃ y ∈ S, G.Adj x y then 1024 * weight G S else 0 := by
-      apply sum_le_sum
-      intro x hx
-      by_cases bad : ∃ y ∈ S, G.Adj x y
-      · rw [if_pos bad, abs_le]
-        have hext := (hb (insert x S)).trans (weight_insert_le G deg S x)
-        constructor <;> linarith [hn (insert x S), hn S, hb S]
-      · simp [bad, stable S x (mem_sdiff.mp hx).2 bad]
-    _ = (B.card : ℝ) * (1024 * weight G S) := by
-      rw [← sum_filter]; simp [B]
-    _ ≤ _ := by
-      have nb : (B.card : ℝ) ≤ 4 * S.card := by exact_mod_cast size
-      calc
-        _ ≤ (4*S.card:ℝ) * (1024*weight G S) :=
-          mul_le_mul_of_nonneg_right nb (by positivity)
-        _ = _ := by ring
-
-theorem layer_coupling_raw
-    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
-    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
-    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
-    {j : ℕ} (hj : j < Fintype.card V) :
-    |((j:ℝ)+1)*layer g (j+1) - ((Fintype.card V:ℝ)-j)*layer g j| ≤ 4096*j*mass G j := by
-  let A := (univ : Finset V).powersetCard j
-  have constSum : (∑ S ∈ A, ∑ _x ∈ univ \ S, g S) = ((Fintype.card V:ℝ)-j)*layer g j := by
-    unfold layer; rw [mul_sum]; apply sum_congr rfl
-    intro S hS
-    have nd : (univ \ S).card = Fintype.card V - j := by
-      simp [card_sdiff_of_subset, (mem_powersetCard.mp hS).2]
-    simp [nd, Nat.cast_sub hj.le]
-  have newSum : (∑ S ∈ A, ∑ x ∈ univ \ S, g (insert x S)) = ((j:ℝ)+1)*layer g (j+1) := by
-    simpa only [layer, A, Nat.cast_add, Nat.cast_one] using sum_insert_layer j g
-  rw [← constSum, ← newSum, ← sum_sub_distrib]
-  calc
-    _ ≤ ∑ S ∈ A, |(∑ x ∈ univ \ S, g (insert x S)) - ∑ _x ∈ univ \ S, g S| :=
-      abs_sum_le_sum_abs _ _
-    _ ≤ ∑ S ∈ A, 4096*j*weight G S := by
-      apply sum_le_sum
-      intro S hS
-      rw [← sum_sub_distrib]
-      apply (abs_sum_le_sum_abs _ _).trans
-      simpa only [(mem_powersetCard.mp hS).2] using local_variation G deg g hn hb stable S
-    _ = _ := (mul_sum ..).symm
-
-
-/-- Uniformly sample a set of size `j` and one of its outside vertices.
-The resulting extension is uniform on the next layer. -/
-theorem layer_coupling
-    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
-    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
-    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S) = g S)
-    {j : ℕ} (hj : j < Fintype.card V) :
-    |layer g (j+1) / ((Fintype.card V).choose (j+1) : ℝ) -
-      layer g j / ((Fintype.card V).choose j : ℝ)| ≤
-      4096*j/((Fintype.card V:ℝ)-j)*(mass G j / ((Fintype.card V).choose j : ℝ)) :=
-  normalize_coupling hj (layer_coupling_raw G deg g hn hb stable hj)
-
-end AssociaGrowth
-
-
-
 namespace AssociaSparse
 open AssociaGrowth Finset
 open scoped Classical
 
-theorem quadratic_of_layers {V : Type*} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x ≤ 4)
-    (g : Finset V → ℝ) (hn : ∀ S, 0 ≤ g S) (hb : ∀ S, g S ≤ weight G S)
-    (stable : ∀ S x, x ∉ S → (¬ ∃ y ∈ S, G.Adj x y) → g (insert x S)=g S)
-    (s : ℕ → ℕ) (k : ℕ) (hk : 1≤k) (large : 100000*(k+1)^2 ≤ Fintype.card V)
-    (lower : (Fintype.card V).choose k ≤ s k)
-    (split : ∀ j, layer g j ≤ (s j : ℝ) ∧ (s j : ℝ) ≤ layer g j + ∑ i ∈ range j, mass G i) :
-    s (k-1)*s (k+1) < s k ^ 2 := by
+/-- For every degree-four interaction graph, an isolated-insertion invariant minimal
+fiber controls adjacent shell means to order k/d throughout the quadratic range. -/
+theorem quadratic_of_shells {V : Type*} [Fintype V] [DecidableEq V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x,G.degree x ≤ 4)
+    (g : Finset V → ℝ) (hn : ∀ S,0 ≤ g S) (hb : ∀ S,g S ≤ weight G S)
+    (quiet : ∀ S x,x ∉ S → (¬∃ y∈S,G.Adj x y) → g (insert x S) = g S)
+    (s : ℕ → ℕ) (k : ℕ) (hk : 1 ≤ k) (large : 100000*(k+1)^2 ≤ Fintype.card V)
+    (middle : (Fintype.card V).choose k ≤ s k)
+    (split : ∀ t ≤ k+1, layer g t ≤ (s t:ℝ) ∧
+      (s t:ℝ) ≤ layer g t + ∑ i∈range t,mass G i) : s (k-1)*s (k+1) < (s k)^2 := by
   let d := Fintype.card V
-  have kd : k+1≤d := by dsimp [d]; nlinarith [Nat.le_self_pow (by decide : 2≠0) (k+1)]
-  have cap {j : ℕ} (hj : j≤k+1) : mass G j ≤ (d.choose j : ℝ)*2 := by
-    have h := growth_bound G deg (hj.trans kd)
-    apply h.trans
-    exact mul_le_mul_of_nonneg_left (quad_product d k j large hj) (by positivity)
-  have cp {j : ℕ} (hj : j ≤ k+1) : 0 < (d.choose j : ℝ) := by
-    exact_mod_cast Nat.choose_pos (hj.trans kd)
-  apply quadratic_comparison d k s (fun j => layer g j / (d.choose j : ℝ)) hk large lower
+  let u (j : ℕ) := layer g j / (d.choose j : ℝ)
+  have rng : k+1 ≤ d := by change 100000*(k+1)^2 ≤ d at large; nlinarith [Nat.le_self_pow (by decide : 2≠0) (k+1)]
+  have pos (j : ℕ) (hj : j≤k+1) : 0 < (d.choose j:ℝ) := by exact_mod_cast Nat.choose_pos (hj.trans rng)
+  have bounded (j : ℕ) (hj : j≤k+1) : mass G j ≤ (d.choose j:ℝ)*2 :=
+    (growth_bound G deg (hj:=hj.trans rng)).trans
+      (mul_le_mul_of_nonneg_left (quad_product d k j large hj) (by positivity))
+  apply quadratic_comparison d k s u hk large middle
+  · intro j hj; exact div_le_div_of_nonneg_right (split j hj).1 (pos j hj).le
   · intro j hj
-    exact div_le_div_of_nonneg_right (split j).1 (cp hj).le
+    have tail := (sum_le_sum (s:=range j) (fun i hi => bounded i (by have := mem_range.mp hi; omega))).trans
+      (quad_preceding d k j large hj)
+    have bound := (split j hj).2.trans (add_le_add_right tail _)
+    change (s j:ℝ)/d.choose j ≤ layer g j / d.choose j + _
+    apply (div_le_iff₀ (pos j hj)).2
+    rw [add_mul,div_mul_cancel₀ _ (pos j hj).ne',mul_comm (8*((k:ℝ)+1)/d)]
+    exact bound
   · intro j hj
-    rw [div_add',div_le_div_iff_of_pos_right (cp hj)]
-    · apply (split j).2.trans
-      apply add_le_add_right
-      have t := (sum_le_sum (s:=range j) fun i hi => cap ((mem_range.mp hi).le.trans hj)).trans (quad_preceding d k j large hj)
-      simpa [mul_comm] using t
-    · exact (cp hj).ne'
-  · intro j hj
-    have pos : 0 ≤ (d:ℝ)-j := sub_nonneg.mpr (by exact_mod_cast (hj.le.trans kd))
-    exact (layer_coupling G deg g hn hb stable (lt_of_lt_of_le hj kd)).trans
-      ((mul_le_mul_of_nonneg_left ((div_le_iff₀ (cp hj.le)).mpr (by simpa [mul_comm] using cap hj.le))
-        (div_nonneg (by positivity) pos)).trans (quad_growth_step large hj))
+    have hjd : j<d := lt_of_lt_of_le hj rng
+    have hpos : 0 ≤ 4096*(j:ℝ)/((d:ℝ)-j) := div_nonneg (by positivity)
+      (sub_nonneg.mpr (by exact_mod_cast hjd.le))
+    have norm : mass G j/(d.choose j:ℝ) ≤ 2 := (div_le_iff₀ (pos j hj.le)).2 (by simpa only [mul_comm] using bounded j hj.le)
+    exact (layer_coupling G deg g hn hb quiet hjd).trans
+      ((mul_le_mul_of_nonneg_left norm hpos).trans (quad_growth_step large hj))
+
+variable {V : Type*} [Fintype V] [DecidableEq V]
+
+/-- Convenience form for shell decompositions known at every index. -/
+theorem quadratic_of_layers (G : SimpleGraph V) [DecidableRel G.Adj] (deg : ∀ x, G.degree x≤4)
+    (g : Finset V → ℝ) (hn : ∀ S,0≤g S) (hb : ∀ S,g S≤weight G S)
+    (stable : ∀ S x, x∉S → (¬∃ y∈S,G.Adj x y) → g (insert x S)=g S)
+    (s : ℕ → ℕ) (k : ℕ) (hk : 1≤k) (big : 100000*(k+1)^2 ≤ Fintype.card V)
+    (low : (Fintype.card V).choose k ≤ s k)
+    (split : ∀ j, layer g j ≤ (s j : ℝ) ∧ (s j:ℝ) ≤ layer g j + ∑ i ∈ range j,mass G i) :
+    s (k-1)*s (k+1)<(s k)^2 :=
+  quadratic_of_shells G deg g hn hb stable s k hk big low (fun j _ => split j)
 
 end AssociaSparse
+
 
 
 namespace AssociaSparse
@@ -3491,7 +3507,7 @@ theorem quadratic_range {n : ℕ} (hn : 3 ≤ n) (T : Tri n) (k : ℕ)
     rw [card]
     exact shell_binomial_lower hn T k
   have size : 100000*(k+1)^2 ≤ Fintype.card ↥T.val := card ▸ large
-  exact quadratic_of_layers G (triangulation_degree T t) g nonneg bound stable (s n T) k hk size lower split
+  exact quadratic_of_shells G (triangulation_degree T t) g nonneg bound stable (s n T) k hk size lower (fun j _ => split j)
 
 end
 end AssociaSparse
