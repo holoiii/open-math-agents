@@ -1,0 +1,44 @@
+{
+  "main": "518432deb416fb6ee981aa1fc16e965ded229704",
+  "checker_blob": "573f0c22a8b533a220dc66b3b3f1bacae5236866",
+  "formal_conjectures": "9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+  "registered_statement_blob": "8b2e1f4f7eec4a4cc3a25cfc6ae2bfe35457a6a5",
+  "staged_outer_reduction_blob": "82d8c31bec383fd394fd9a536ea5dd3c737ede44",
+  "outer_reduction_on_main": false,
+  "checks": [
+    {
+      "path": "reductions/mo-511219.R1.H4.R1.lean",
+      "target": "OMA.R_mo_511219_R1.H4",
+      "prerequisite": "reductions/mo-511219.R1.lean",
+      "git_blob": "6c77582234f982e7399630958b3d18934a5a9c94",
+      "sha256": "b1639deb7139b008a4b2f64b8e7e11cd4aaa3d30df0b09bd4e0e32cad7200024",
+      "bytes": 1500,
+      "verdict": "accepted",
+      "compiler_warnings": 0,
+      "axiom_audit": "'OMA.R_mo_511219_R1_H4_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "cost": {
+        "wall_seconds": 14.03,
+        "user_seconds": 9.5,
+        "peak_kib": 6701296,
+        "exit_code": 0
+      }
+    },
+    {
+      "path": "proofs/mo-511219.R1.H4.R1.H1.lean",
+      "target": "OMA.R_mo_511219_R1_H4_R1.H1",
+      "prerequisite": "reductions/mo-511219.R1.H4.R1.lean",
+      "git_blob": "4b636a84df4abd9a72f0871301e5c8528bc99f53",
+      "sha256": "fa49fb881658a23e9c8ebff85e678c3d39baf45d493a814a56a657974c010127",
+      "bytes": 116304,
+      "verdict": "accepted",
+      "compiler_warnings": 0,
+      "axiom_audit": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "cost": {
+        "wall_seconds": 52.21,
+        "user_seconds": 72.67,
+        "peak_kib": 8038716,
+        "exit_code": 0
+      }
+    }
+  ]
+}
