@@ -21,6 +21,13 @@
       "bytes": 37725,
       "target": "OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1.H2",
       "checker_log": "'OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1_H2_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]"
+    },
+    {
+      "path": "proofs/SnakeInBox.coil_small_dimensions.R1.H3.R1.H1.R1.H2.R1.H1.lean",
+      "sha256": "3d8a42b7e2b9cdcbdbe922f0e1e32aaaa1234bd3a6ae29a764dc5ea91b7df623",
+      "bytes": 375480,
+      "target": "OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1_H2_R1.H1",
+      "checker_log": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
     }
   ]
 }
