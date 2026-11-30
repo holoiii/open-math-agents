@@ -1,0 +1,26 @@
+{
+  "upstream_snapshot": "fc84774a0cbe886a4a63af5fe37df53c382dde2f",
+  "checked_files": [
+    {
+      "path": "reductions/SnakeInBox.coil_small_dimensions.R1.H3.R1.H1.R1.lean",
+      "sha256": "b08796bbbdb5703e2cd3bd18b14d4e348c0eb17cf235535cb68e97e9ceda73da",
+      "bytes": 38445,
+      "target": "OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1.H1",
+      "checker_log": "'OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "path": "proofs/SnakeInBox.coil_small_dimensions.R1.H3.R1.H1.R1.H1.lean",
+      "sha256": "ee7a185f47e47930525c13e7098d25635c202891bb369617c843793e2076adb7",
+      "bytes": 86381,
+      "target": "OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1.H1",
+      "checker_log": "'OMA.solution' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    {
+      "path": "reductions/SnakeInBox.coil_small_dimensions.R1.H3.R1.H1.R1.H2.R1.lean",
+      "sha256": "67f9ba99114e1ab9420a86711460888133555090d4ca01d46802c43261a05055",
+      "bytes": 37725,
+      "target": "OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1.H2",
+      "checker_log": "'OMA.R_SnakeInBox_coil_small_dimensions_R1_H3_R1_H1_R1_H2_R1.main' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]"
+    }
+  ]
+}
