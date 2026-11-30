@@ -1,0 +1,10 @@
+interior A=2, B=2 (4 denotes ≥4) | 45 | 16 | 37981440
+interior A=2, B=3 (4 denotes ≥4) | 44 | 24 | 25353216
+interior A=2, B=4 (4 denotes ≥4) | 200 | 1 | 72521856
+interior A=3, B=3 (4 denotes ≥4) | 43 | 240 | 13644288
+interior A=3, B=4 (4 denotes ≥4) | 198 | 1 | 41948928
+interior A=4, B=4 (4 denotes ≥4) | 683 | 1 | 118333440
+empty support | 44 | 1 | 483840
+adjacent pair A=1,B=4 (5 denotes ≥5) | 53 | 16 | 576230400
+adjacent pair A=1,B=5 (5 denotes ≥5) | 262 | 1 | 1700884800
+three adjacent terms | 64 | 16 | 672779520
