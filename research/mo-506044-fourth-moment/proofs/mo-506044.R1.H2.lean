@@ -312,10 +312,325 @@ theorem six_witness :
     linear_combination (norm := ring) (32076/37975 - 729*r^2/37975)*hr
 end MO506044
 
-theorem OMA.solution : OMA.R_mo_506044_R1.H2 := by
-  refine ⟨?_, MO506044.six_witness⟩
+private theorem six_bound : (71/124 : ℝ) ∈ OMA.S_mo_506044.admissible 6 3 := by
   intro w
   obtain ⟨a,e,hz,hm₂,hm₄⟩ := QuarticSix.pairing w
   obtain ⟨_,hf,hc⟩ := QuarticSix.odd_bound a hz
   rw [hm₂, hm₄]
   exact QuarticSix.bound_from_moments QuarticSix.reps e (QuarticSix.odd a) hf hc
+
+
+
+
+open Finset
+namespace QuarticVariation
+
+/-- Coordinate transitivity identifies the exact squared norm of each evaluation
+functional on the subspace. The extremizing vector has coordinates of the
+orthogonal projection of the corresponding coordinate unit vector. -/
+theorem coordinate_bound {ι : Type*} [Fintype ι] [Nonempty ι]
+    (S : Submodule ℝ (ι → ℝ))
+    (transport : ∀ i j (y : ι → ℝ), y∈S → ∃ z∈S,
+      z j=y i ∧ (∑ k,z k^2)=(∑ k,y k^2)) :
+    let C := (Module.finrank ℝ S : ℝ) / Fintype.card ι
+    (∀ y∈S, ∀ i, y i^2 ≤ C*(∑ k,y k^2)) ∧
+    ∀ i, ∃ z∈S, z i=C ∧ (∑ k,z k^2)=C := by
+  classical
+  let E := EuclideanSpace ℝ ι
+  let eqv : E ≃ₗ[ℝ] (ι→ℝ) := WithLp.linearEquiv 2 ℝ _
+  let T : Submodule ℝ E := S.comap eqv.toLinearMap
+  let iso : T ≃ₗ[ℝ] S := eqv.ofSubmodule' S
+  let r := Module.finrank ℝ T
+  let b := stdOrthonormalBasis ℝ T
+  let val (x : T) (i : ι) : ℝ := eqv x.val i
+  let L (i : ι) := ∑ a : Fin r, (val (b a) i)^2
+  let N := Fintype.card ι
+  let C : ℝ := (r:ℝ)/N
+  have dims : Module.finrank ℝ T = Module.finrank ℝ S := iso.finrank_eq
+  have NP : 0 < (N:ℝ) := by exact_mod_cast Fintype.card_pos (α:=ι)
+  have coords (x:T) (i:ι) : (∑ a:Fin r, b.repr x a * val (b a) i) = val x i := by
+    let h := congrArg (fun x:T => val x i) (b.sum_repr x)
+    change eqv (∑ a, b.repr x a • b a : T).val i = _ at h
+    simpa [val, Submodule.coe_sum, map_sum, Finset.sum_apply] using h
+  have norm (x:T) : (∑ i,val x i^2) = ‖x‖^2 :=
+    (EuclideanSpace.real_norm_sq_eq x.val).symm
+  have repr (x:T) : (∑ a:Fin r,(b.repr x a)^2) = ‖x‖^2 := by
+    rw [←EuclideanSpace.real_norm_sq_eq, b.repr.norm_map]
+  have each (x:T) (j:ι) : val x j^2 ≤ L j * ∑ k,val x k^2 := by
+    have cs := Finset.sum_mul_sq_le_sq_mul_sq (Finset.univ : Finset (Fin r))
+      (fun a => (b.repr x a)) (fun a => val (b a) j)
+    rw [coords, repr] at cs
+    simpa [L,norm,mul_comm] using cs
+  have trace : (∑ i,L i) = r := by
+    unfold L
+    rw [Finset.sum_comm]
+    simp [norm, b.orthonormal.norm_eq_one]
+  have proj (i:ι) : ∃ z∈S, z i=L i ∧ (∑ k,z k^2)=L i := by
+    let v : EuclideanSpace ℝ (Fin r) := WithLp.toLp 2 (fun a => val (b a) i)
+    let z : T := b.repr.symm v
+    have iz : b.repr z = v := b.repr.apply_symm_apply v
+    refine ⟨val z, z.property, ?_, ?_⟩
+    · rw [←coords, iz]
+      simp only [v, L, sq]
+    · rw [norm, ←repr, iz]
+  have bnd (y : ι→ℝ) (hy:y∈S) (i:ι) : y i^2 ≤ C*∑ k,y k^2 := by
+    have individually (j:ι) : y i^2 ≤ L j * ∑ k,y k^2 := by
+      obtain ⟨z,hz,zij,sums⟩ := transport i j y hy
+      let zz : T := ⟨eqv.symm z, by change eqv (eqv.symm z)∈S; simpa using hz⟩
+      have u := each zz j
+      change z j^2 ≤ L j * ∑ k,z k^2 at u
+      rwa [zij,sums] at u
+    have h := Finset.sum_le_sum (s:=Finset.univ) (fun j _ => individually j)
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, ←Finset.sum_mul, trace] at h
+    change y i^2 ≤ (r:ℝ)/(N:ℝ)*_
+    rwa [div_mul_eq_mul_div, le_div_iff₀ NP, mul_comm (y i^2)]
+  have le (i:ι) : L i ≤ C := by
+    obtain ⟨z,hz,zi,nz⟩ := proj i
+    have h := bnd z hz i
+    rw [zi,nz] at h
+    have c0 : 0≤C := by dsimp [C]; positivity
+    by_contra! bad
+    nlinarith [mul_pos (sub_pos.mpr bad) (c0.trans_lt bad)]
+  have flat (i:ι) : L i = C := by
+    have all : (∑ j : ι, (C-L j))=0 := by
+      rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, trace]
+      change (N:ℝ)*((r:ℝ)/N)-r=0
+      field_simp; ring
+    have h := Finset.single_le_sum (f:=fun j=>C-L j) (fun j _ => sub_nonneg.mpr (le j)) (mem_univ i)
+    rw [all] at h
+    linarith [le i]
+  have ratio : (Module.finrank ℝ S : ℝ) / Fintype.card ι=C := by dsimp [C,r,N]; rw [dims]
+  dsimp only
+  rw [ratio]
+  exact ⟨bnd, fun i => flat i ▸ proj i⟩
+
+end QuarticVariation
+
+
+namespace MO506044Projection
+open Finset
+abbrev Slice (v k : ℕ) := ↥((univ : Finset (Finset (Fin v))).filter (fun W => W.card = k))
+end MO506044Projection
+
+namespace MO506044Projection
+open Finset OMA.S_mo_506044
+private theorem sliceCard {v k : ℕ} (W : Slice v k) : W.val.card=k := by simpa using W.prop
+theorem card_slice (v k : ℕ) : Fintype.card (Slice v k) = v.choose k := by
+  change Fintype.card ↥((univ : Finset (Finset (Fin v))).filter (fun W => W.card = k)) = _
+  rw [Fintype.card_coe]
+  have he : (univ.filter fun W : Finset (Fin v) => W.card=k) = univ.powersetCard k := by ext; simp
+  rw [he,card_powersetCard]; simp
+private def permSlice {v k : ℕ} (e : Equiv.Perm (Fin v)) : Equiv.Perm (Slice v k) :=
+  e.finsetCongr.subtypeEquiv fun W => by simp [Equiv.finsetCongr_apply]
+private theorem sendSlice {v k : ℕ} (A B : Slice v k) :
+    ∃ e : Equiv.Perm (Fin v), permSlice e A = B := by
+  classical
+  have h : A.val.card = B.val.card := (sliceCard A).trans (sliceCard B).symm
+  let E : {x // x ∈ A.val} ≃ {x // x ∈ B.val} := Fintype.equivOfCardEq (by simpa using h)
+  let F : {x // x ∉ A.val} ≃ {x // x ∉ B.val} := Fintype.equivOfCardEq (by
+    rw [Fintype.card_subtype_compl, Fintype.card_subtype_compl]; simp [h])
+  let e := Equiv.subtypeCongr E F
+  refine ⟨e,Subtype.ext (eq_of_subset_of_card_le ?_ ?_)⟩
+  · change A.val.map e.toEmbedding ⊆ B.val
+    intro b hb
+    obtain ⟨a,ha,rfl⟩ := mem_map.mp hb
+    change e a ∈ B.val
+    simpa [e,Equiv.subtypeCongr, Equiv.sumCompl_symm_apply_of_pos ha] using (E ⟨a,ha⟩).prop
+  · change B.val.card ≤ (A.val.map e.toEmbedding).card
+    simp [h]
+noncomputable def pairMap (v k : ℕ) : (Slice v 2 → ℝ) →ₗ[ℝ] (Slice v k → ℝ) where
+  toFun w W := ∑ e, if e.val ⊆ W.val then w e else 0
+  map_add' u w := by ext W; simp [ite_add_zero,Finset.sum_add_distrib]
+  map_smul' c w := by ext W; simp [Finset.mul_sum, mul_ite]
+theorem rank_pairMap (v k : ℕ) : Module.finrank ℝ (pairMap v k).range ≤ v.choose 2 := by
+  simpa [Module.finrank_pi,card_slice] using (pairMap v k).finrank_range_le
+theorem transport_pairMap (v k : ℕ) (i j : Slice v k) (y : Slice v k → ℝ) (hy : y ∈ (pairMap v k).range) :
+    ∃ z ∈ (pairMap v k).range, z j = y i ∧ (∑ W, z W ^ 2) = ∑ W, y W ^ 2 := by
+  obtain ⟨e,hij⟩ := sendSlice i j
+  obtain ⟨w,rfl⟩ := hy
+  let a : Equiv.Perm (Slice v k) := permSlice e
+  let b : Equiv.Perm (Slice v 2) := permSlice e
+  let z := pairMap v k (w ∘ b.symm)
+  have hz (W : Slice v k) : z (a W) = pairMap v k w W := by
+    change (∑ f : Slice v 2, if f.val ⊆ (a W).val then w (b.symm f) else 0) = _
+    symm
+    apply Fintype.sum_equiv b
+    intro f
+    change (if f.val ⊆ W.val then w f else 0) =
+      if f.val.map e.toEmbedding ⊆ W.val.map e.toEmbedding then w (b.symm (b f)) else 0
+    simp
+  refine ⟨z,⟨_,rfl⟩,hij ▸ hz i,?_⟩
+  exact (Fintype.sum_equiv a _ _ (fun W => congrArg (·^2) (hz W).symm)).symm
+
+theorem moment_pairMap (v k p : ℕ) (w : Finset (Fin v) → ℝ) :
+    moment k p w = ∑ W, (pairMap v k (fun e => w e.val) W)^p := by
+  classical
+  let T := (univ : Finset (Finset (Fin v))).filter (fun W => W.card=k)
+  let P := (univ : Finset (Finset (Fin v))).filter (fun W => W.card=2)
+  have hT : T = univ.powersetCard k := by ext; simp [T]
+  unfold moment
+  rw [← hT, ←Finset.sum_attach]
+  apply sum_congr rfl; intro W _
+  congr 1
+  change _ = ∑ e : ↥P, if e.val ⊆ W.val then w e.val else 0
+  rw [← Finset.attach_eq_univ, Finset.sum_attach P (fun e => if e ⊆ W.val then w e else 0), ← Finset.sum_filter]
+  congr 1; ext e; simp [P, and_comm]
+end MO506044Projection
+
+namespace MO506044Projection
+open Finset OMA.S_mo_506044
+
+theorem slice_coordinate_bound {v k : ℕ} (w : Slice v 2 → ℝ) (W : Slice v k) :
+    (pairMap v k w W)^2 ≤ ((v.choose 2 : ℝ) / v.choose k) * ∑ Z, (pairMap v k w Z)^2 := by
+  letI : Nonempty (Slice v k) := ⟨W⟩
+  have t := (QuarticVariation.coordinate_bound _ (transport_pairMap v k)).1
+    (pairMap v k w) ⟨_,rfl⟩ W
+  rw [card_slice] at t
+  refine t.trans (mul_le_mul_of_nonneg_right ?_ (by positivity))
+  exact div_le_div_of_nonneg_right (by exact_mod_cast rank_pairMap v k) (by positivity)
+
+theorem admissible_choose_ratio (v k : ℕ) :
+    ((v.choose 2 : ℝ) / v.choose k) ∈ admissible v k := by
+  intro w
+  rw [moment_pairMap v k 4 w,moment_pairMap v k 2 w]
+  let y := pairMap v k (fun e => w e.val)
+  let c : ℝ := v.choose 2 / (v.choose k : ℝ)
+  change ∑ W, y W^4 ≤ c*(∑ W, y W^2)^2
+  calc
+    _ ≤ ∑ W, (c*(∑ Z, y Z^2)) * y W^2 := by
+      apply sum_le_sum; intro W _
+      rw [show y W^4 = y W^2*y W^2 by ring]
+      exact mul_le_mul_of_nonneg_right (slice_coordinate_bound _ W) (sq_nonneg _)
+    _ = _ := by rw [← mul_sum]; ring
+end MO506044Projection
+
+
+namespace MO506044Projection
+open OMA.S_mo_506044
+
+/-- The incidence-rank bound is strictly below one throughout the interior. -/
+private theorem lt_choose_interior {v k : ℕ} (lo : 3 ≤ k) (hi : k+3 ≤ v) :
+    v.choose 2 < v.choose k := by
+  have hp : 0 < v.choose 2 := Nat.choose_pos (by omega)
+  have h3 : v.choose 2 < v.choose 3 := by
+    have hm := Nat.choose_succ_right_eq v 2
+    have hfac : 3 < v-2 := by omega
+    have h := Nat.mul_lt_mul_of_pos_left hfac hp
+    change v.choose 3 * 3 = v.choose 2 * (v-2) at hm
+    omega
+  have step {r : ℕ} (hl : 3 ≤ r) : r ≤ v/2 → v.choose 3 ≤ v.choose r := by
+    induction r, hl using Nat.le_induction with
+    | base => simp
+    | succ r _ ih =>
+      intro hr
+      exact (ih (by omega)).trans (Nat.choose_le_succ_of_lt_half_left (by omega))
+  by_cases side : k ≤ v/2
+  · exact h3.trans_le (step lo side)
+  rw [← Nat.choose_symm (show k ≤ v by omega)]
+  exact h3.trans_le (step (by omega) (by omega))
+
+theorem strict_interior {v k : ℕ} (lo : 3 ≤ k) (hi : k+3 ≤ v) :
+    ∃ c ∈ admissible v k, c < 1 := by
+  refine ⟨_, admissible_choose_ratio v k, ?_⟩
+  have hp : 0 < (v.choose k : ℝ) := by exact_mod_cast Nat.choose_pos (show k ≤ v by omega)
+  apply (div_lt_one hp).mpr
+  exact_mod_cast lt_choose_interior lo hi
+
+end MO506044Projection
+
+
+
+open Finset
+
+namespace MO506044Projection
+
+/-- A pointwise mass cap of 3/5 improves the upper bound on collision mass
+to 13/25. The latter bound is attained by two masses in ratio 3:2. -/
+theorem capped_square_sum {ι : Type*} [Fintype ι] (a : ι → ℝ)
+    (hn : ∀ i, 0 ≤ a i) (hc : ∀ i, a i ≤ (3/5 : ℝ) * ∑ j, a j) :
+    (∑ i, a i ^ 2) ≤ (13/25 : ℝ) * (∑ j, a j)^2 := by
+  classical
+  let S := ∑ j, a j
+  have sn : 0 ≤ S := Finset.sum_nonneg (fun j _ => hn j)
+  change _ ≤ (13/25 : ℝ) * S^2
+  by_cases small : ∀ i, a i ≤ S/2
+  · calc
+      (∑ i, a i^2) ≤ ∑ i, S/2 * a i := by
+        apply Finset.sum_le_sum
+        intro i _
+        simpa [sq] using mul_le_mul_of_nonneg_right (small i) (hn i)
+      _ = S/2*S := by rw [← Finset.mul_sum]
+      _ ≤ _ := by nlinarith [sq_nonneg S]
+  push Not at small
+  obtain ⟨m, hm⟩ := small
+  let rest := (Finset.univ : Finset ι).erase m
+  let T := ∑ j ∈ rest, a j
+  have split : T + a m = S := Finset.sum_erase_add _ _ (Finset.mem_univ m)
+  have one (j : ι) (hj : j ∈ rest) : a j ≤ T :=
+    Finset.single_le_sum (fun i _ => hn i) hj
+  have rsq : (∑ j ∈ rest, a j^2) ≤ T*T := by
+    calc
+      _ ≤ ∑ j ∈ rest, T * a j := by
+        apply Finset.sum_le_sum
+        intro j hj
+        simpa [sq] using mul_le_mul_of_nonneg_right (one j hj) (hn j)
+      _ = _ := by rw [← Finset.mul_sum]
+  have split2 : (∑ j ∈ rest, a j^2) + a m^2 = ∑ j, a j^2 :=
+    Finset.sum_erase_add _ _ (Finset.mem_univ m)
+  have cap : a m ≤ 3/5 * S := hc m
+  have pos : 0 ≤ a m - 2/5 * S := by linarith
+  have neg : a m - 3/5 * S ≤ 0 := by linarith
+  have mul := mul_nonpos_of_nonneg_of_nonpos pos neg
+  have tt : T = S - a m := by linarith
+  rw [tt] at rsq
+  nlinarith
+
+/-- For v ≥ 7, the incidence-rank ratio is at most 3/5 away from the
+boundary layers. The worst ratio is 21/35 at (v,k)=(7,3) or (7,4). -/
+theorem interior_choose_cap {v k : ℕ} (hv : 7 ≤ v) (lo : 3 ≤ k) (hi : k+3 ≤ v) :
+    (v.choose 2 : ℝ) / v.choose k ≤ 3/5 := by
+  have step {r : ℕ} (hl : 3 ≤ r) : r ≤ v/2 → v.choose 3 ≤ v.choose r := by
+    induction r, hl using Nat.le_induction with
+    | base => simp
+    | succ r _ ih =>
+      intro hr
+      exact (ih (by omega)).trans (Nat.choose_le_succ_of_lt_half_left (by omega))
+  have hmid : v.choose 3 ≤ v.choose k := by
+    by_cases side : k ≤ v/2
+    · exact step lo side
+    rw [← Nat.choose_symm (show k ≤ v by omega)]
+    exact step (by omega) (by omega)
+  have hm := Nat.choose_succ_right_eq v 2
+  change v.choose 3 * 3 = v.choose 2 * (v-2) at hm
+  have hl := Nat.mul_le_mul_left (v.choose 2) (show 5 ≤ v-2 by omega)
+  have nn : v.choose 2 * 5 ≤ v.choose k * 3 := by omega
+  have rr : (v.choose 2 : ℝ) * 5 ≤ (v.choose k : ℝ) * 3 := by exact_mod_cast nn
+  have positive : 0 < (v.choose k : ℝ) := by exact_mod_cast Nat.choose_pos (show k ≤ v by omega)
+  exact (div_le_div_iff₀ positive (by norm_num : (0 : ℝ) < 5)).mpr (by linarith)
+
+open OMA.S_mo_506044 in
+/-- All interior subset layers on at least seven vertices have quartic
+constant at most 13/25, uniformly over all real pair weights. -/
+theorem global_thirteen_twentyfive {v k : ℕ} (hv : 7 ≤ v) (lo : 3 ≤ k) (hi : k+3 ≤ v) :
+    (13/25 : ℝ) ∈ admissible v k := by
+  intro w
+  rw [moment_pairMap v k 4 w, moment_pairMap v k 2 w]
+  let y := pairMap v k (fun e => w e.val)
+  have hc (W : Slice v k) : y W^2 ≤ (3/5 : ℝ) * ∑ Z, y Z^2 :=
+    (slice_coordinate_bound _ W).trans
+      (mul_le_mul_of_nonneg_right (interior_choose_cap hv lo hi) (by positivity))
+  have bound := capped_square_sum (fun W => y W^2) (fun W => sq_nonneg (y W)) hc
+  simpa only [← pow_mul] using bound
+
+end MO506044Projection
+
+
+theorem OMA.solution : OMA.R_mo_506044_R1.H2 := by
+  refine ⟨?_, MO506044.six_witness⟩
+  intro v k lo hi
+  by_cases h : v = 6
+  · subst v
+    have hk : k = 3 := by omega
+    subst k
+    simpa using six_bound
+  · simpa [h] using (MO506044Projection.global_thirteen_twentyfive (v := v) (k := k) (by omega) lo hi)

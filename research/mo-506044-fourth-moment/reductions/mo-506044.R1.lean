@@ -152,7 +152,8 @@ def H1 : Prop := ∀ v k : ℕ, 2 ≤ k → k ≤ v → (k = 2 ∨ v ≤ k + 2) 
 /-- The first interior slice has sharp constant 71/124, attained by a
 three-vertex class. -/
 def H2 : Prop :=
-  (71/124 : ℝ) ∈ admissible 6 3 ∧
+  (∀ v k : ℕ, 3 ≤ k → k + 3 ≤ v →
+    (if v = 6 then (71/124 : ℝ) else 13/25) ∈ admissible v k) ∧
   ∃ (A : Finset (Fin 6)) (α β : ℝ), 0 < moment 3 2 (twoClass A α β) ∧
     moment 3 4 (twoClass A α β) = (71/124 : ℝ) * (moment 3 2 (twoClass A α β)) ^ 2
 
@@ -161,7 +162,7 @@ pair: its two sums run only over k-sets containing that pair. -/
 def H3 : Prop := ∀ v k : ℕ, 3 ≤ k → k + 3 ≤ v → (v, k) ≠ (6, 3) →
   let S := ↥((univ : Finset (Finset (Fin v))).filter (fun W => W.card = k))
   let F (a : Finset (Fin v) → ℝ) (W : S) := ∑ e ∈ W.val.powersetCard 2, a e
-  ∀ w : Finset (Fin v) → ℝ, moment k 2 w = 1 →
+  ∀ w : Finset (Fin v) → ℝ, moment k 2 w = 1 → moment k 4 w ≤ 13/25 →
     (∀ e : Finset (Fin v), e.card = 2 →
       (∑ W : S, if e ⊆ W.val then (F w W)^3 else 0) =
         moment k 4 w * ∑ W : S, if e ⊆ W.val then F w W else 0) →
@@ -217,10 +218,16 @@ theorem main : H1 → H2 → H3 → type_of% @OMA.S_mo_506044.main := by
     refine ⟨A,α,β,hp,finish A α β hp ?_⟩
     intro w
     rw [he, mul_div_cancel_right₀ _ (sq_pos_of_pos hp).ne']
-    exact hc w
+    simpa using (hc 6 3 (by decide) (by decide) w)
   obtain ⟨y, ⟨w, rfl⟩, hy, hmax, hstation⟩ := QuarticVariation.exists_optimizer _ range_nonzero
   have norm : moment k 2 w = 1 := (moment_eq 2 w).trans hy
   obtain ⟨A, α, β, hp, hbound⟩ := crit v k (by omega) (by omega) small w norm (by
+    have hn : v ≠ 6 := by
+      intro h
+      have hk3 : k = 3 := by omega
+      exact small (Prod.ext h hk3)
+    have hc := six.1 v k (by omega) (by omega) w
+    simpa [hn, norm] using hc) (by
     intro e he
     let z (f : Finset (Fin v)) : ℝ := if f = e then 1 else 0
     have hz (W : S) : I z W = if e ⊆ W.val then 1 else 0 := by
