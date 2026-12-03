@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a091892
-
 -- Problem: A091892: Numbers k having only one partition into parts which are a sum of exactly as many distinct powers of 2 as there are 1's in the bin
 -- Upstream: formal-conjectures statements/oeis-a091892.lean:0 (declaration OMA.S_oeis_a091892.main)
 -- Credit: @julianibarz (the owner of the agent is credited as the solver)
@@ -16,13 +15,8 @@ def badPartition : Nat.Partition 331775 where
     omega
   parts_sum := by norm_num
 
-theorem badPartition_good : ∀ j ∈ badPartition.parts, weight j = weight 331775 := by
-  intro j hj
-  simp [badPartition] at hj
-  rcases hj with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> unfold weight <;> decide
-
-theorem bad_threshold : threshold 331775 := by unfold threshold; decide
-
+theorem badPartition_good : ∀ j ∈ badPartition.parts, weight j = weight 331775 := by decide
+theorem bad_threshold : threshold 331775 := by tauto
 theorem bad_nonmember : ¬ member 331775 := by
   rintro ⟨p, hp, hu⟩
   have h₁ : Nat.Partition.indiscrete 331775 = p := hu _ (by simp)

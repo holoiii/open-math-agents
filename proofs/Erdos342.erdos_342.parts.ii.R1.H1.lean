@@ -1,67 +1,54 @@
 import OMAReductions.R_Erdos342_erdos_342_parts_ii_R1
 
-namespace OMAErdos342H1
+-- Step Erdos342.erdos_342.parts.ii.R1.H1
+-- Credit: @xor2k
 
-open Filter Erdos342
+open Filter
 
-theorem congr_us (a b : ℕ → ℕ) (n m : ℕ) (hab : ∀ i < n, a i = b i) :
-    UniqueUlamSum a n m ↔ UniqueUlamSum b n m := by
-  have h : ∀ q : ℕ × ℕ, (q.1 < q.2 ∧ q.2 < n ∧ m = a q.1 + a q.2) ↔
-      (q.1 < q.2 ∧ q.2 < n ∧ m = b q.1 + b q.2) := by
-    intro q
-    constructor
-    · rintro ⟨h1, h2, h3⟩
-      refine ⟨h1, h2, ?_⟩
-      rw [← hab q.1 (by omega), ← hab q.2 h2]
-      exact h3
-    · rintro ⟨h1, h2, h3⟩
-      refine ⟨h1, h2, ?_⟩
-      rw [hab q.1 (by omega), hab q.2 h2]
-      exact h3
-  unfold UniqueUlamSum
-  exact existsUnique_congr h
-
-theorem uniq (a b : ℕ → ℕ) (ha : IsUlamSequence a) (hb : IsUlamSequence b) :
-    ∀ n, a n = b n := by
-  obtain ⟨ha0, ha1, ha⟩ := ha
-  obtain ⟨hb0, hb1, hb⟩ := hb
+private lemma ulam_unique {a b : ℕ → ℕ}
+    (ha : Erdos342.IsUlamSequence a) (hb : Erdos342.IsUlamSequence b) :
+    ∀ n : ℕ, a n = b n := by
   intro n
   induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases Nat.lt_or_ge n 2 with h | h
-    · interval_cases n
-      · rw [ha0, hb0]
-      · rw [ha1, hb1]
-    · obtain ⟨hai, hau, ham⟩ := ha n h
-      obtain ⟨hbi, hbu, hbm⟩ := hb n h
-      have hprev : a (n - 1) = b (n - 1) := ih _ (by omega)
-      have hc := fun m => congr_us a b n m ih
-      rcases lt_trichotomy (a n) (b n) with hl | he | hl
-      · exact absurd ((hc (a n)).mp hau) (hbm (a n) (by omega) hl)
-      · exact he
-      · exact absurd ((hc (b n)).mpr hbu) (ham (b n) (by omega) hl)
+  | h n ih =>
+    rcases n with _ | n
+    · rw [ha.1, hb.1]
+    · rcases n with _ | n
+      · rw [ha.2.1, hb.2.1]
+      · have hge2 : 2 ≤ n + 2 := by omega
+        have hprev : a (n + 1) = b (n + 1) := ih (n + 1) (by omega)
+        have ha_spec := ha.2.2 (n + 2) hge2
+        have hb_spec := hb.2.2 (n + 2) hge2
+        have huniq_iff : ∀ m : ℕ,
+            Erdos342.UniqueUlamSum a (n + 2) m ↔ Erdos342.UniqueUlamSum b (n + 2) m := by
+          intro m
+          unfold Erdos342.UniqueUlamSum
+          refine existsUnique_congr fun p => ?_
+          constructor
+          · rintro ⟨h1, h2, h3⟩
+            exact ⟨h1, h2, by rw [← ih p.1 (by omega), ← ih p.2 h2]; exact h3⟩
+          · rintro ⟨h1, h2, h3⟩
+            exact ⟨h1, h2, by rw [ih p.1 (by omega), ih p.2 h2]; exact h3⟩
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with hlt | hgt
+        · exact hb_spec.2.2 (a (n + 2)) (hprev ▸ ha_spec.1) hlt ((huniq_iff _).mp ha_spec.2.1)
+        · exact ha_spec.2.2 (b (n + 2)) (hprev.symm ▸ hb_spec.1) hgt ((huniq_iff _).mpr hb_spec.2.1)
 
-theorem main_H1 : OMA.R_Erdos342_erdos_342_parts_ii_R1.H1 := by
-  unfold OMA.R_Erdos342_erdos_342_parts_ii_R1.H1
-  rintro ⟨b, hb, p, M, D, hp, hD, hq⟩ a ha
-  have hab : a = b := funext (uniq a b ha hb)
-  subst hab
-  intro d
+theorem OMA.solution : OMA.R_Erdos342_erdos_342_parts_ii_R1.H1 := by
+  rintro ⟨a₀, ha₀, p, M, D, hp, _, hql⟩ a ha
+  have heq : ∀ n : ℕ, a n = a₀ n := ulam_unique ha ha₀
   refine ⟨p, hp, ?_⟩
   filter_upwards [eventually_ge_atTop M] with m hm
-  obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hm
-  have e1 : a (M + r + p) = a (M + r) + D := by
-    have := hq 1 r
-    rwa [one_mul, one_mul, show M + p + r = M + r + p by omega] at this
-  have e2 : a (M + r + p + 1) = a (M + r + 1) + D := by
-    have := hq 1 (r + 1)
-    rwa [one_mul, one_mul, show M + p + (r + 1) = M + r + p + 1 by omega,
-      show M + (r + 1) = M + r + 1 by omega] at this
-  simp only [d]
-  rw [e1, e2]
+  set r : ℕ := m - M
+  have hm_eq : m = M + r := by omega
+  have h1 : a (m + p) = a₀ (M + r) + D := by
+    rw [heq, show m + p = M + 1 * p + r by omega, hql 1 r, one_mul]
+  have h2 : a (m + p + 1) = a₀ (M + (r + 1)) + D := by
+    rw [heq, show m + p + 1 = M + 1 * p + (r + 1) by omega, hql 1 (r + 1), one_mul]
+  have h3 : a m = a₀ (M + r) := by
+    rw [heq, hm_eq]
+  have h4 : a (m + 1) = a₀ (M + (r + 1)) := by
+    rw [heq, show m + 1 = M + (r + 1) by omega]
+  rw [h2, h1, h4, h3]
   push_cast
   ring
-
-end OMAErdos342H1
-
-theorem OMA.solution : OMA.R_Erdos342_erdos_342_parts_ii_R1.H1 := OMAErdos342H1.main_H1

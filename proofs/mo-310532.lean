@@ -1,15 +1,9 @@
 import OMAStatements.S_mo_310532
 import Mathlib
 
-namespace OMA.P310532
-
 open OMA.S_mo_310532
 
-theorem main : ∀ (k : Type) [Field k] [CharZero k]
-    (R : ℕ → Subalgebra k (MvPolynomial (Fin 2) k)), Antitone R → R 0 = ⊤ →
-    (∀ i, ringKrullDim (R i) = 2) →
-    ((⨅ i, R i) = ⊥ ↔ ∀ d : ℕ, ∃ n : ℕ, ∀ f ∈ R n, f.totalDegree ≤ d →
-      f ∈ (⊥ : Subalgebra k (MvPolynomial (Fin 2) k))) := by
+theorem OMA.solution : type_of% @OMA.S_mo_310532.main := by
   intro k _ _ R hR _ _
   constructor
   · intro hinf d
@@ -34,6 +28,3 @@ theorem main : ∀ (k : Type) [Field k] [CharZero k]
     obtain ⟨n, hn⟩ := h f.totalDegree
     exact hn f (Algebra.mem_iInf.mp hf n) le_rfl
 
-end OMA.P310532
-
-theorem OMA.solution : type_of% @OMA.S_mo_310532.main := OMA.P310532.main

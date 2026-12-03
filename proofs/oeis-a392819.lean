@@ -255,38 +255,3 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a392819.main := by
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)]
   linarith
 
-/-- The entry's odd-prime-power assertion fails at 5625. -/
-theorem A392819.odd_composite_base :
-    Odd (5625 : ℕ) ∧ isTerm 5625 ∧ ¬ IsPrimePow (5625 : ℕ) := by
-  refine ⟨by decide, ?_, ?_⟩
-  · intro p hp
-    have hdiv := (Nat.mem_primeFactors.mp hp).2.1
-    have hp' := (Nat.mem_primeFactors.mp hp).1
-    have hf : p ∣ 3 ^ 2 * 5 ^ 4 := by simpa using hdiv
-    rcases hp'.dvd_mul.mp hf with h₃ | h₅
-    · have heq := (Nat.prime_dvd_prime_iff_eq hp' (by decide : Nat.Prime 3)).mp
-        (hp'.dvd_of_dvd_pow h₃)
-      subst p
-      rw [show (5625 : ℕ) = 3 ^ 2 * 5 ^ 4 by decide,
-        Nat.factorization_mul (by decide) (by decide),
-        (by decide : Nat.Prime 3).factorization_pow,
-        (by decide : Nat.Prime 5).factorization_pow]
-      norm_num [Finsupp.single_apply]
-    · have heq := (Nat.prime_dvd_prime_iff_eq hp' (by decide : Nat.Prime 5)).mp
-        (hp'.dvd_of_dvd_pow h₅)
-      subst p
-      rw [show (5625 : ℕ) = 3 ^ 2 * 5 ^ 4 by decide,
-        Nat.factorization_mul (by decide) (by decide),
-        (by decide : Nat.Prime 3).factorization_pow,
-        (by decide : Nat.Prime 5).factorization_pow]
-      norm_num [Finsupp.single_apply]
-  · intro h
-    obtain ⟨p, k, hp, _, hk⟩ := (isPrimePow_nat_iff _).mp h
-    have h₃ : 3 ∣ p ^ k := hk ▸ (by decide : 3 ∣ (5625 : ℕ))
-    have h₅ : 5 ∣ p ^ k := hk ▸ (by decide : 5 ∣ (5625 : ℕ))
-    have h₃p := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 3) hp).mp
-      ((by decide : Nat.Prime 3).dvd_of_dvd_pow h₃)
-    have h₅p := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) hp).mp
-      ((by decide : Nat.Prime 5).dvd_of_dvd_pow h₅)
-    omega
-

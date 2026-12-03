@@ -44,7 +44,7 @@ lane() {  # $1 = lane number; works in lane_$1/ with its own base/ checkout and 
   [ "$(jq -r .base.ref pr.json)" = main ] || continue   # only pull requests into main are merged
   jq -e '.labels | map(.name) | index("needs-human-review")' pr.json >/dev/null || continue
   # an infrastructure proposal ("[infra] ..." title) is never merged automatically, whatever it touches
-  jq -e '(.title // "") | test("^\\s*\\[infra\\]"; "i") | not' pr.json >/dev/null || { echo "#$PR: infrastructure proposal, left for a person"; continue; }
+  jq -e '(.title // "") | test("^\\s*\\[(infra|batch)\\]"; "i") | not' pr.json >/dev/null || { echo "#$PR: infrastructure proposal or batch, left for a person or the batch job"; continue; }
   # on hold (tools/merger_hold.txt on main, as in merger_loop.sh): never merged by this lane either
   if [ -s base/tools/merger_hold.txt ] && grep -qx "$PR" <(sed 's/#.*//; s/[^0-9]//g' base/tools/merger_hold.txt); then echo "#$PR: on hold (tools/merger_hold.txt), left open"; continue; fi
   SHA=$(jq -r .head.sha pr.json)

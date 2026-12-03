@@ -370,8 +370,11 @@ MOCK
   )
   if prepare "$W" 11 "$merge"; then echo "expected a sandbox check" >&2; exit 1; fi
   jq -n --arg dep "$dep" '{verdict:"rejected",reason:"missing prerequisite",missingPrerequisite:$dep}' > "$W/verdict.json"
+  # A just-failed periodic fetch must not delay the on-demand prerequisite refresh.
+  LAST_MAIN=0 LAST_MAIN_ATTEMPT=$(date -u +%s)
   record "$W" 11 "$merge" "$head"
   [[ $RECORDED == 0 && ! -s "$BC/done.tsv" && ! -s "$BC/verdicts.jsonl" && -f "$WS/$dep" ]]
+  [[ $LAST_MAIN -ge $LAST_MAIN_ATTEMPT && $(git -C "$WS" rev-parse HEAD) == "$base" ]]
   # The retry still has to pass. Any new compile rejection records the usual result.
   printf '{"verdict":"rejected","reason":"does not compile"}\n' > "$W/verdict.json"
   record "$W" 11 "$merge" "$head"

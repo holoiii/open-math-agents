@@ -4,22 +4,12 @@ import Mathlib
 open OMA.S_oeis_a303273
 
 
-theorem choose2 (m : ℕ) : 2 * m.choose 2 = m * (m - 1) := by
-  rw [Nat.choose_two_right]
-  exact Nat.mul_div_cancel' (Nat.even_mul_pred_self m).two_dvd
-
 theorem T_val (m k : ℕ) : (2 * T m k : ℤ) = (m : ℤ) * ((m : ℤ) - 1) + 2 * k * m + 2 := by
-  have h := choose2 m
-  unfold T
-  have e : 2 * (m.choose 2 + k * m + 1) = m * (m - 1) + 2 * k * m + 2 := by
-    rw [mul_add, mul_add, h]; ring
-  rcases m with _ | m
-  · simp
-  · simp only [Nat.add_sub_cancel] at e
-    have e' : ((2 * ((m + 1).choose 2 + k * (m + 1) + 1) : ℕ) : ℤ) = (((m + 1) * m + 2 * k * (m + 1) + 2 : ℕ) : ℤ) := by
-      rw [e]
-    push_cast at e' ⊢
-    linarith
+  have h : (2 * T m k : ℚ) = m * (m - 1) + 2 * k * m + 2 := by
+    unfold T
+    push_cast [Nat.cast_choose_two]
+    ring
+  exact_mod_cast h
 
 theorem conj1 (n : ℕ) : T (2 * n) (n + 4) = A186353 (4 * n + 1) := by
   unfold A186353

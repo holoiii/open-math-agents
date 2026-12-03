@@ -42,6 +42,7 @@ on:
 permissions:
   contents: read
   actions: read   # the census: the previous run's artifacts and check-proof's rejections
+  pull-requests: read   # the census: open pull requests GitHub gave no merge ref (tools/batch_heads.py)
 concurrency:
   group: batch-check
   cancel-in-progress: false
@@ -50,7 +51,7 @@ jobs:
     # what the shards must not check again: heads this checker answered (every shard's artifact, whatever the shard
     # count was) and heads check-proof rejected (tools/batch_census.sh)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -65,6 +66,7 @@ jobs:
           OUT: ${{{{ runner.temp }}}}/bcensus
           MAX_SHARDS: "{MAX_SHARDS}"
           CENSUS_DISCOVERY_BUDGET: "420"
+          CENSUS_HEAD_BUDGET: "600"   # 1 Dec: ~4,200 open pull requests had no merge ref; 300 s routed 571 a run
         run: bash tools/batch_census.sh
       - uses: actions/upload-artifact@v4
         with:

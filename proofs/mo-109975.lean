@@ -1,11 +1,12 @@
 import OMAStatements.S_mo_109975
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
+open Finset Nat Real
 
 open OMA.S_mo_109975
 
 private lemma alt_choose_div_eq_harmonic (m : ℕ) :
-    ∑ j ∈ Finset.range m,
+    ∑ j ∈ range m,
       (-1 : ℝ) ^ j * (m.choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ) =
       harmonic m := by
   induction m with
@@ -14,191 +15,191 @@ private lemma alt_choose_div_eq_harmonic (m : ℕ) :
     have hpow : (0 : ℝ) = ((-1 : ℝ) + 1) ^ (m + 1) := by ring
     rw [add_pow] at hpow
     simp only [one_pow, mul_one] at hpow
-    rw [Finset.sum_range_succ'] at hpow
-    simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, mul_one] at hpow
+    rw [sum_range_succ'] at hpow
+    simp only [pow_zero, choose_zero_right, cast_one, mul_one] at hpow
     have hsum_choose :
-        ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) = 1 := by
+        ∑ j ∈ range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) = 1 := by
       have hneg :
-          ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ (j + 1) * ((m + 1).choose (j + 1) : ℝ) =
-            - ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) := by
-        rw [← Finset.sum_neg_distrib]
-        refine Finset.sum_congr rfl fun j _ => ?_
+          ∑ j ∈ range (m + 1), (-1 : ℝ) ^ (j + 1) * ((m + 1).choose (j + 1) : ℝ) =
+            - ∑ j ∈ range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) := by
+        rw [← sum_neg_distrib]
+        refine sum_congr rfl fun j _ => ?_
         rw [pow_succ]
         ring
       linarith
     have hpiece :
-        ∑ j ∈ Finset.range (m + 1),
+        ∑ j ∈ range (m + 1),
           (-1 : ℝ) ^ j * (m.choose j : ℝ) / ((j + 1 : ℕ) : ℝ) =
           1 / ((m + 1 : ℕ) : ℝ) := by
       have hm1 : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
       apply mul_left_cancel₀ hm1
-      rw [Finset.mul_sum]
+      rw [mul_sum]
       have hcongr :
-          ∑ j ∈ Finset.range (m + 1),
+          ∑ j ∈ range (m + 1),
             ((m + 1 : ℕ) : ℝ) * ((-1 : ℝ) ^ j * (m.choose j : ℝ) / ((j + 1 : ℕ) : ℝ)) =
-            ∑ j ∈ Finset.range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) := by
-        refine Finset.sum_congr rfl fun j _ => ?_
+            ∑ j ∈ range (m + 1), (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) := by
+        refine sum_congr rfl fun j _ => ?_
         have hnat : ((m + 1 : ℕ) : ℝ) * (m.choose j : ℝ) =
             ((m + 1).choose (j + 1) : ℝ) * ((j + 1 : ℕ) : ℝ) := by
-          exact_mod_cast Nat.add_one_mul_choose_eq m j
+          exact_mod_cast add_one_mul_choose_eq m j
         have hj1 : ((j + 1 : ℕ) : ℝ) ≠ 0 := by positivity
         field_simp
         rw [hnat, mul_comm]
       rw [hcongr, hsum_choose]
       field_simp
     have hsplit :
-        ∑ j ∈ Finset.range (m + 1),
+        ∑ j ∈ range (m + 1),
           (-1 : ℝ) ^ j * ((m + 1).choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ) =
-          (∑ j ∈ Finset.range (m + 1),
+          (∑ j ∈ range (m + 1),
             (-1 : ℝ) ^ j * (m.choose j : ℝ) / ((j + 1 : ℕ) : ℝ)) +
-          ∑ j ∈ Finset.range (m + 1),
+          ∑ j ∈ range (m + 1),
             (-1 : ℝ) ^ j * (m.choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [Nat.choose_succ_succ]
+      rw [← sum_add_distrib]
+      refine sum_congr rfl fun j _ => ?_
+      rw [choose_succ_succ]
       push_cast
       ring
     have htail :
-        ∑ j ∈ Finset.range (m + 1),
+        ∑ j ∈ range (m + 1),
           (-1 : ℝ) ^ j * (m.choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ) = harmonic m := by
-      rw [Finset.sum_range_succ, ih, Nat.choose_eq_zero_of_lt (Nat.lt_succ_self m)]
+      rw [sum_range_succ, ih, choose_eq_zero_of_lt (lt_succ_self m)]
       simp
     have hharm : harmonic (m + 1) = harmonic m + 1 / ((m + 1 : ℕ) : ℝ) := by
       unfold harmonic
-      rw [Finset.sum_range_succ]
+      rw [sum_range_succ]
     rw [hsplit, hpiece, htail, hharm]
     ring
 
 private lemma neg_alt_choose_div_eq_neg_harmonic (m : ℕ) :
-    ∑ j ∈ Finset.range m,
+    ∑ j ∈ range m,
       (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ) =
       - harmonic m := by
-  rw [← alt_choose_div_eq_harmonic m, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [← alt_choose_div_eq_harmonic m, ← sum_neg_distrib]
+  refine sum_congr rfl fun j _ => ?_
   rw [pow_succ]
   ring
 
 private lemma alt_choose_recip_shifted (m : ℕ) :
-    ∀ (a x : ℝ), (∀ k ∈ Finset.range (m + 1), a - (k : ℝ) * x ≠ 0) →
-      ∑ k ∈ Finset.range (m + 1),
+    ∀ (a x : ℝ), (∀ k ∈ range (m + 1), a - (k : ℝ) * x ≠ 0) →
+      ∑ k ∈ range (m + 1),
         (-1 : ℝ) ^ k * (m.choose k : ℝ) / (a - (k : ℝ) * x) =
         (-1 : ℝ) ^ m * (m.factorial : ℝ) * x ^ m /
-          ∏ k ∈ Finset.range (m + 1), (a - (k : ℝ) * x) := by
+          ∏ k ∈ range (m + 1), (a - (k : ℝ) * x) := by
   induction m with
   | zero =>
     intro a x _
     simp
   | succ m ih =>
     intro a x hne
-    have hne_a : ∀ k ∈ Finset.range (m + 1), a - (k : ℝ) * x ≠ 0 := by
+    have hne_a : ∀ k ∈ range (m + 1), a - (k : ℝ) * x ≠ 0 := by
       intro k hk
-      exact hne k (Finset.mem_range.mpr (Nat.lt_trans (Finset.mem_range.mp hk) (Nat.lt_succ_self _)))
-    have hne_ax : ∀ k ∈ Finset.range (m + 1), (a - x) - (k : ℝ) * x ≠ 0 := by
+      exact hne k (mem_range.mpr (lt_trans (mem_range.mp hk) (lt_succ_self _)))
+    have hne_ax : ∀ k ∈ range (m + 1), (a - x) - (k : ℝ) * x ≠ 0 := by
       intro k hk
-      have hlt : k + 1 ∈ Finset.range (m + 2) :=
-        Finset.mem_range.mpr (Nat.succ_lt_succ (Finset.mem_range.mp hk))
+      have hlt : k + 1 ∈ range (m + 2) :=
+        mem_range.mpr (succ_lt_succ (mem_range.mp hk))
       have h0 := hne (k + 1) hlt
       push_cast at h0 ⊢
       convert h0 using 1
       ring
     have ha0 : a ≠ 0 := by
-      have h0 := hne 0 (Finset.mem_range.mpr (Nat.zero_lt_succ _))
+      have h0 := hne 0 (mem_range.mpr (zero_lt_succ _))
       simpa using h0
     have hax_last : a - ((m + 1 : ℕ) : ℝ) * x ≠ 0 :=
-      hne (m + 1) (Finset.mem_range.mpr (Nat.lt_succ_self _))
-    rw [Finset.sum_range_succ']
+      hne (m + 1) (mem_range.mpr (lt_succ_self _))
+    rw [sum_range_succ']
     have hsplit :
-        ∑ k ∈ Finset.range (m + 1),
+        ∑ k ∈ range (m + 1),
           (-1 : ℝ) ^ (k + 1) * ((m + 1).choose (k + 1) : ℝ) /
             (a - ((k + 1 : ℕ) : ℝ) * x) =
-          (∑ k ∈ Finset.range (m + 1),
+          (∑ k ∈ range (m + 1),
             (-1 : ℝ) ^ (k + 1) * (m.choose k : ℝ) / (a - ((k + 1 : ℕ) : ℝ) * x)) +
-          ∑ k ∈ Finset.range (m + 1),
+          ∑ k ∈ range (m + 1),
             (-1 : ℝ) ^ (k + 1) * (m.choose (k + 1) : ℝ) / (a - ((k + 1 : ℕ) : ℝ) * x) := by
-      rw [← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      rw [Nat.choose_succ_succ]
+      rw [← sum_add_distrib]
+      refine sum_congr rfl fun k _ => ?_
+      rw [choose_succ_succ]
       push_cast
       ring
     have hsum1 :
-        ∑ k ∈ Finset.range (m + 1),
+        ∑ k ∈ range (m + 1),
           (-1 : ℝ) ^ (k + 1) * (m.choose k : ℝ) / (a - ((k + 1 : ℕ) : ℝ) * x) =
           - ((-1 : ℝ) ^ m * (m.factorial : ℝ) * x ^ m /
-            ∏ k ∈ Finset.range (m + 1), ((a - x) - (k : ℝ) * x)) := by
-      rw [← ih (a - x) x hne_ax, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
+            ∏ k ∈ range (m + 1), ((a - x) - (k : ℝ) * x)) := by
+      rw [← ih (a - x) x hne_ax, ← sum_neg_distrib]
+      refine sum_congr rfl fun k _ => ?_
       rw [pow_succ]
       push_cast
       ring_nf
     have hsum2 :
-        (∑ k ∈ Finset.range (m + 1),
+        (∑ k ∈ range (m + 1),
           (-1 : ℝ) ^ (k + 1) * (m.choose (k + 1) : ℝ) / (a - ((k + 1 : ℕ) : ℝ) * x)) +
           (-1 : ℝ) ^ 0 * ((m + 1).choose 0 : ℝ) / (a - ((0 : ℕ) : ℝ) * x) =
           (-1 : ℝ) ^ m * (m.factorial : ℝ) * x ^ m /
-            ∏ k ∈ Finset.range (m + 1), (a - (k : ℝ) * x) := by
+            ∏ k ∈ range (m + 1), (a - (k : ℝ) * x) := by
       rw [← ih a x hne_a]
-      rw [Finset.sum_range_succ (fun k =>
+      rw [sum_range_succ (fun k =>
         (-1 : ℝ) ^ (k + 1) * (m.choose (k + 1) : ℝ) / (a - ((k + 1 : ℕ) : ℝ) * x)) m]
-      rw [Nat.choose_eq_zero_of_lt (Nat.lt_succ_self m)]
-      simp only [Nat.cast_zero, mul_zero, zero_div, add_zero]
-      rw [Finset.sum_range_succ' (fun k =>
+      rw [choose_eq_zero_of_lt (lt_succ_self m)]
+      simp only [cast_zero, mul_zero, zero_div, add_zero]
+      rw [sum_range_succ' (fun k =>
         (-1 : ℝ) ^ k * (m.choose k : ℝ) / (a - (k : ℝ) * x)) m]
       simp
     rw [hsplit, add_assoc, hsum2, hsum1]
-    set P : ℝ := ∏ j ∈ Finset.range m, (a - ((j + 1 : ℕ) : ℝ) * x)
-    have hPa : ∏ k ∈ Finset.range (m + 1), (a - (k : ℝ) * x) = a * P := by
-      rw [Finset.prod_range_succ']
-      simp only [Nat.cast_zero, zero_mul, sub_zero]
+    set P : ℝ := ∏ j ∈ range m, (a - ((j + 1 : ℕ) : ℝ) * x)
+    have hPa : ∏ k ∈ range (m + 1), (a - (k : ℝ) * x) = a * P := by
+      rw [prod_range_succ']
+      simp only [cast_zero, zero_mul, sub_zero]
       ring
-    have hPax : ∏ k ∈ Finset.range (m + 1), ((a - x) - (k : ℝ) * x) =
+    have hPax : ∏ k ∈ range (m + 1), ((a - x) - (k : ℝ) * x) =
         P * (a - ((m + 1 : ℕ) : ℝ) * x) := by
       have hcongr :
-          ∏ k ∈ Finset.range (m + 1), ((a - x) - (k : ℝ) * x) =
-            ∏ k ∈ Finset.range (m + 1), (a - ((k + 1 : ℕ) : ℝ) * x) := by
-        refine Finset.prod_congr rfl fun k _ => ?_
+          ∏ k ∈ range (m + 1), ((a - x) - (k : ℝ) * x) =
+            ∏ k ∈ range (m + 1), (a - ((k + 1 : ℕ) : ℝ) * x) := by
+        refine prod_congr rfl fun k _ => ?_
         push_cast
         ring
-      rw [hcongr, Finset.prod_range_succ]
-    have hPfull : ∏ k ∈ Finset.range (m + 2), (a - (k : ℝ) * x) =
+      rw [hcongr, prod_range_succ]
+    have hPfull : ∏ k ∈ range (m + 2), (a - (k : ℝ) * x) =
         a * P * (a - ((m + 1 : ℕ) : ℝ) * x) := by
-      rw [Finset.prod_range_succ, hPa]
+      rw [prod_range_succ, hPa]
     have hPne : P ≠ 0 := by
-      rw [Finset.prod_ne_zero_iff]
+      rw [prod_ne_zero_iff]
       intro j hj
-      exact hne (j + 1) (Finset.mem_range.mpr
-        (Nat.lt_trans (Nat.succ_lt_succ (Finset.mem_range.mp hj)) (Nat.lt_succ_self _)))
+      exact hne (j + 1) (mem_range.mpr
+        (lt_trans (succ_lt_succ (mem_range.mp hj)) (lt_succ_self _)))
     have hax_last' : a - (↑m + 1) * x ≠ 0 := by
       push_cast at hax_last
       exact hax_last
-    rw [hPa, hPax, hPfull, Nat.factorial_succ]
+    rw [hPa, hPax, hPfull, factorial_succ]
     push_cast
     field_simp [ha0, hPne, hax_last']
     ring
 
 private lemma alt_choose_recip_one (m : ℕ) (x : ℝ)
-    (hx : ∀ j ∈ Finset.range m, 1 - ((j + 1 : ℕ) : ℝ) * x ≠ 0) :
-    ∑ k ∈ Finset.range (m + 1),
+    (hx : ∀ j ∈ range m, 1 - ((j + 1 : ℕ) : ℝ) * x ≠ 0) :
+    ∑ k ∈ range (m + 1),
       (-1 : ℝ) ^ k * (m.choose k : ℝ) / (1 - (k : ℝ) * x) =
       (-1 : ℝ) ^ m * (m.factorial : ℝ) * x ^ m /
-        ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
-  have hne : ∀ k ∈ Finset.range (m + 1), (1 : ℝ) - (k : ℝ) * x ≠ 0 := by
+        ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
+  have hne : ∀ k ∈ range (m + 1), (1 : ℝ) - (k : ℝ) * x ≠ 0 := by
     intro k hk
     cases k with
     | zero => norm_num
     | succ j =>
-      exact hx j (Finset.mem_range.mpr (Nat.lt_of_succ_lt_succ (Finset.mem_range.mp hk)))
+      exact hx j (mem_range.mpr (lt_of_succ_lt_succ (mem_range.mp hk)))
   have h := alt_choose_recip_shifted m 1 x hne
-  have hprod : ∏ k ∈ Finset.range (m + 1), ((1 : ℝ) - (k : ℝ) * x) =
-      ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
-    rw [Finset.prod_range_succ']
+  have hprod : ∏ k ∈ range (m + 1), ((1 : ℝ) - (k : ℝ) * x) =
+      ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
+    rw [prod_range_succ']
     simp
   rwa [hprod] at h
 
 private noncomputable def auxG (m : ℕ) (x : ℝ) : ℝ :=
   (-1 : ℝ) ^ (m + 1) *
-    ((∑ j ∈ Finset.range m,
+    ((∑ j ∈ range m,
       (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-        (Real.log (1 - ((j + 1 : ℕ) : ℝ) * x) / ((j + 1 : ℕ) : ℝ))) - x)
+        (log (1 - ((j + 1 : ℕ) : ℝ) * x) / ((j + 1 : ℕ) : ℝ))) - x)
 
 private lemma auxG_zero (m : ℕ) : auxG m 0 = 0 := by
   simp [auxG]
@@ -206,44 +207,44 @@ private lemma auxG_zero (m : ℕ) : auxG m 0 = 0 := by
 private lemma auxG_inv_nat (m n : ℕ) (hmn : m < n) :
     auxG m (1 / (n : ℝ)) = error m n := by
   unfold auxG error alternatingLog
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_le_of_lt (Nat.zero_le m) hmn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast lt_of_le_of_lt (zero_le m) hmn
   have hsum :
-      ∑ j ∈ Finset.range m,
+      ∑ j ∈ range m,
         (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-          (Real.log (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) / ((j + 1 : ℕ) : ℝ)) =
-        (∑ j ∈ Finset.range m,
+          (log (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) / ((j + 1 : ℕ) : ℝ)) =
+        (∑ j ∈ range m,
           (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-            (Real.log ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / ((j + 1 : ℕ) : ℝ))) +
-          harmonic m * Real.log (n : ℝ) := by
+            (log ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / ((j + 1 : ℕ) : ℝ))) +
+          harmonic m * log (n : ℝ) := by
     have hrewrite :
-        ∑ j ∈ Finset.range m,
+        ∑ j ∈ range m,
           (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-            (Real.log (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) / ((j + 1 : ℕ) : ℝ)) =
-          ∑ j ∈ Finset.range m,
+            (log (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) / ((j + 1 : ℕ) : ℝ)) =
+          ∑ j ∈ range m,
             ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-              (Real.log ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / ((j + 1 : ℕ) : ℝ)) -
+              (log ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / ((j + 1 : ℕ) : ℝ)) -
               ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) / ((j + 1 : ℕ) : ℝ)) *
-                Real.log (n : ℝ)) := by
-      refine Finset.sum_congr rfl fun j hj => ?_
-      have hj_lt : j + 1 < n := Nat.lt_of_le_of_lt (Finset.mem_range.mp hj) hmn
+                log (n : ℝ)) := by
+      refine sum_congr rfl fun j hj => ?_
+      have hj_lt : j + 1 < n := lt_of_le_of_lt (mem_range.mp hj) hmn
       have hdiff_pos : (0 : ℝ) < (n : ℝ) - ((j + 1 : ℕ) : ℝ) := by
         have : ((j + 1 : ℕ) : ℝ) < (n : ℝ) := by exact_mod_cast hj_lt
         linarith
       have harg : 1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ)) =
           ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / (n : ℝ) := by
         field_simp
-      rw [harg, Real.log_div hdiff_pos.ne' hn_pos.ne']
+      rw [harg, log_div hdiff_pos.ne' hn_pos.ne']
       ring
-    rw [hrewrite, Finset.sum_sub_distrib, ← Finset.sum_mul, neg_alt_choose_div_eq_neg_harmonic]
+    rw [hrewrite, sum_sub_distrib, ← sum_mul, neg_alt_choose_div_eq_neg_harmonic]
     ring
   rw [hsum]
 
 private lemma factor_pos_on_Icc (m n : ℕ) (hmn : m < n) {x : ℝ}
-    (hx : x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ))) {j : ℕ} (hj : j ∈ Finset.range m) :
+    (hx : x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ))) {j : ℕ} (hj : j ∈ range m) :
     0 < 1 - ((j + 1 : ℕ) : ℝ) * x := by
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_le_of_lt (Nat.zero_le m) hmn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast lt_of_le_of_lt (zero_le m) hmn
   have hj_lt : ((j + 1 : ℕ) : ℝ) < (n : ℝ) := by
-    exact_mod_cast Nat.lt_of_le_of_lt (Finset.mem_range.mp hj) hmn
+    exact_mod_cast lt_of_le_of_lt (mem_range.mp hj) hmn
   have hx_le : x ≤ 1 / (n : ℝ) := hx.2
   have hj_nonneg : (0 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by positivity
   have hmul : ((j + 1 : ℕ) : ℝ) * x ≤ ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ)) :=
@@ -257,12 +258,12 @@ private lemma hasDerivAt_auxG (m n : ℕ) (hmn : m < n) {x : ℝ}
     (hx : x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ))) :
     HasDerivAt (auxG m)
       ((m.factorial : ℝ) * x ^ m /
-        ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) x := by
+        ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) x := by
   have hterm :
-      ∀ j ∈ Finset.range m,
+      ∀ j ∈ range m,
         HasDerivAt
           (fun y => (-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) *
-            (Real.log (1 - ((j + 1 : ℕ) : ℝ) * y) / ((j + 1 : ℕ) : ℝ)))
+            (log (1 - ((j + 1 : ℕ) : ℝ) * y) / ((j + 1 : ℕ) : ℝ)))
           (- ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) /
             (1 - ((j + 1 : ℕ) : ℝ) * x))) x := by
     intro j hj
@@ -271,10 +272,10 @@ private lemma hasDerivAt_auxG (m n : ℕ) (hmn : m < n) {x : ℝ}
         (- ((j + 1 : ℕ) : ℝ)) x := by
       simpa using (hasDerivAt_const x (1 : ℝ)).fun_sub
         ((hasDerivAt_id x).const_mul ((j + 1 : ℕ) : ℝ))
-    have hlog : HasDerivAt (fun y => Real.log (1 - ((j + 1 : ℕ) : ℝ) * y))
+    have hlog : HasDerivAt (fun y => log (1 - ((j + 1 : ℕ) : ℝ) * y))
         ((1 - ((j + 1 : ℕ) : ℝ) * x)⁻¹ * (- ((j + 1 : ℕ) : ℝ))) x := by
-      simpa only [Function.comp_def] using (Real.hasDerivAt_log hpos.ne').comp x hlin
-    have hdiv : HasDerivAt (fun y => Real.log (1 - ((j + 1 : ℕ) : ℝ) * y) / ((j + 1 : ℕ) : ℝ))
+      simpa only [Function.comp_def] using (hasDerivAt_log hpos.ne').comp x hlin
+    have hdiv : HasDerivAt (fun y => log (1 - ((j + 1 : ℕ) : ℝ) * y) / ((j + 1 : ℕ) : ℝ))
         (((1 - ((j + 1 : ℕ) : ℝ) * x)⁻¹ * (- ((j + 1 : ℕ) : ℝ))) / ((j + 1 : ℕ) : ℝ)) x :=
       hlog.div_const ((j + 1 : ℕ) : ℝ)
     have hmul := hdiv.const_mul ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ))
@@ -291,26 +292,26 @@ private lemma hasDerivAt_auxG (m n : ℕ) (hmn : m < n) {x : ℝ}
   have hsum := HasDerivAt.fun_sum hterm
   have hsub := hsum.fun_sub (hasDerivAt_id x)
   have hfull := hsub.const_mul ((-1 : ℝ) ^ (m + 1))
-  have hne : ∀ j ∈ Finset.range m, 1 - ((j + 1 : ℕ) : ℝ) * x ≠ 0 :=
+  have hne : ∀ j ∈ range m, 1 - ((j + 1 : ℕ) : ℝ) * x ≠ 0 :=
     fun j hj => (factor_pos_on_Icc m n hmn hx hj).ne'
   have hrecip := alt_choose_recip_one m x hne
   have hderiv_eq :
       (-1 : ℝ) ^ (m + 1) *
-        ((∑ j ∈ Finset.range m,
+        ((∑ j ∈ range m,
           - ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) /
             (1 - ((j + 1 : ℕ) : ℝ) * x))) - 1) =
         (m.factorial : ℝ) * x ^ m /
-          ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
+          ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
     have hcombine :
-        (∑ j ∈ Finset.range m,
+        (∑ j ∈ range m,
           - ((-1 : ℝ) ^ (j + 1) * (m.choose (j + 1) : ℝ) /
             (1 - ((j + 1 : ℕ) : ℝ) * x))) - 1 =
-          - ∑ k ∈ Finset.range (m + 1),
+          - ∑ k ∈ range (m + 1),
             (-1 : ℝ) ^ k * (m.choose k : ℝ) / (1 - (k : ℝ) * x) := by
-      rw [Finset.sum_range_succ']
-      simp only [pow_zero, Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero,
+      rw [sum_range_succ']
+      simp only [pow_zero, choose_zero_right, cast_one, cast_zero,
         zero_mul, sub_zero, div_one, mul_one]
-      rw [Finset.sum_neg_distrib]
+      rw [sum_neg_distrib]
       ring
     rw [hcombine, hrecip]
     have hsign : (-1 : ℝ) ^ (m + 1) * - ((-1 : ℝ) ^ m) = 1 := by
@@ -322,19 +323,19 @@ private lemma hasDerivAt_auxG (m n : ℕ) (hmn : m < n) {x : ℝ}
     calc
       (-1 : ℝ) ^ (m + 1) *
           - ((-1 : ℝ) ^ m * (m.factorial : ℝ) * x ^ m /
-            ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) =
+            ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) =
           ((-1 : ℝ) ^ (m + 1) * - ((-1 : ℝ) ^ m)) *
             ((m.factorial : ℝ) * x ^ m /
-              ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) := by ring
+              ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) := by ring
       _ = (m.factorial : ℝ) * x ^ m /
-            ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
+            ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
         rw [hsign, one_mul]
   rw [hderiv_eq] at hfull
   exact hfull
 
 theorem OMA.solution : type_of% @OMA.S_mo_109975.main := by
   intro m n hm hmn
-  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.lt_of_le_of_lt (Nat.zero_le m) hmn
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast lt_of_le_of_lt (zero_le m) hmn
   have hinv_nonneg : (0 : ℝ) ≤ 1 / (n : ℝ) := by positivity
   have h0_mem : (0 : ℝ) ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ)) := ⟨le_rfl, hinv_nonneg⟩
   have h1_mem : (1 / (n : ℝ)) ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ)) := ⟨hinv_nonneg, le_rfl⟩
@@ -348,24 +349,24 @@ theorem OMA.solution : type_of% @OMA.S_mo_109975.main := by
     have hx_mem : x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ)) := interior_subset hx
     rw [(hasDerivAt_auxG m n hmn hx_mem).deriv]
     have hx0 : 0 ≤ x := hx_mem.1
-    have hprod_pos : 0 < ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) :=
-      Finset.prod_pos fun j hj => factor_pos_on_Icc m n hmn hx_mem hj
+    have hprod_pos : 0 < ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) :=
+      prod_pos fun j hj => factor_pos_on_Icc m n hmn hx_mem hj
     positivity
   have hg_mono : MonotoneOn (auxG m) (Set.Icc (0 : ℝ) (1 / (n : ℝ))) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / (n : ℝ))) hg_cont hg_diff hg_nonneg_deriv
   have h_lower : 0 ≤ error m n := by
     rw [← auxG_zero m, ← auxG_inv_nat m n hmn]
     exact hg_mono h0_mem h1_mem hinv_nonneg
-  let Pend : ℝ := ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ)))
+  let Pend : ℝ := ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ)))
   have hPend_pos : 0 < Pend :=
-    Finset.prod_pos fun j hj => factor_pos_on_Icc m n hmn h1_mem hj
+    prod_pos fun j hj => factor_pos_on_Icc m n hmn h1_mem hj
   let M : ℝ := (m.factorial : ℝ) / Pend
   let auxH : ℝ → ℝ := fun x => M * (x ^ (m + 1) / ((m + 1 : ℕ) : ℝ)) - auxG m x
   have hH_deriv :
       ∀ x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ)),
         HasDerivAt auxH
           (M * x ^ m - (m.factorial : ℝ) * x ^ m /
-            ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) x := by
+            ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) x := by
     intro x hx
     have hpow := (hasDerivAt_pow (m + 1) x).div_const ((m + 1 : ℕ) : ℝ)
     have hm1_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -384,28 +385,28 @@ theorem OMA.solution : type_of% @OMA.S_mo_109975.main := by
     have hx_mem : x ∈ Set.Icc (0 : ℝ) (1 / (n : ℝ)) := interior_subset hx
     rw [(hH_deriv x hx_mem).deriv]
     have hx0 : 0 ≤ x := hx_mem.1
-    have hprod_le : Pend ≤ ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
-      refine Finset.prod_le_prod ?_ ?_
+    have hprod_le : Pend ≤ ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) := by
+      refine prod_le_prod ?_ ?_
       · intro j hj
         exact (factor_pos_on_Icc m n hmn h1_mem hj).le
       · intro j _
         have hj_nonneg : (0 : ℝ) ≤ ((j + 1 : ℕ) : ℝ) := by positivity
         linarith [mul_le_mul_of_nonneg_left hx_mem.2 hj_nonneg]
     have hfrac_le :
-        (m.factorial : ℝ) / (∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) ≤ M := by
+        (m.factorial : ℝ) / (∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) ≤ M := by
       dsimp [M]
       exact div_le_div_of_nonneg_left (by positivity) hPend_pos hprod_le
     have hxpow : 0 ≤ x ^ m := pow_nonneg hx0 m
     have hmul_le := mul_le_mul_of_nonneg_right hfrac_le hxpow
     linarith [show M * x ^ m - (m.factorial : ℝ) * x ^ m /
-        ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x) =
+        ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x) =
       M * x ^ m - ((m.factorial : ℝ) /
-        ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) * x ^ m by ring]
+        ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * x)) * x ^ m by ring]
   have hH_mono : MonotoneOn auxH (Set.Icc (0 : ℝ) (1 / (n : ℝ))) :=
     monotoneOn_of_deriv_nonneg (convex_Icc 0 (1 / (n : ℝ))) hH_cont hH_diff hH_nonneg_deriv
   have hH0 : auxH 0 = 0 := by
     dsimp [auxH]
-    rw [auxG_zero, zero_pow (Nat.succ_ne_zero m)]
+    rw [auxG_zero, zero_pow (succ_ne_zero m)]
     simp
   have hH1 : 0 ≤ auxH (1 / (n : ℝ)) := by
     rw [← hH0]
@@ -415,29 +416,29 @@ theorem OMA.solution : type_of% @OMA.S_mo_109975.main := by
     rw [auxG_inv_nat m n hmn] at hH1
     linarith
   have hPend_eq :
-      Pend = (∏ j ∈ Finset.range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) / (n : ℝ) ^ m := by
+      Pend = (∏ j ∈ range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) / (n : ℝ) ^ m := by
     dsimp [Pend]
     have hcongr :
-        ∏ j ∈ Finset.range m, (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) =
-          ∏ j ∈ Finset.range m, (((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / (n : ℝ)) := by
-      refine Finset.prod_congr rfl fun j _ => ?_
+        ∏ j ∈ range m, (1 - ((j + 1 : ℕ) : ℝ) * (1 / (n : ℝ))) =
+          ∏ j ∈ range m, (((n : ℝ) - ((j + 1 : ℕ) : ℝ)) / (n : ℝ)) := by
+      refine prod_congr rfl fun j _ => ?_
       field_simp
-    rw [hcongr, Finset.prod_div_distrib, Finset.prod_const, Finset.card_range]
-  have hQ_pos : 0 < ∏ j ∈ Finset.range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) := by
-    refine Finset.prod_pos fun j hj => ?_
+    rw [hcongr, prod_div_distrib, prod_const, card_range]
+  have hQ_pos : 0 < ∏ j ∈ range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ)) := by
+    refine prod_pos fun j hj => ?_
     have hj_lt : ((j + 1 : ℕ) : ℝ) < (n : ℝ) := by
-      exact_mod_cast Nat.lt_of_le_of_lt (Finset.mem_range.mp hj) hmn
+      exact_mod_cast lt_of_le_of_lt (mem_range.mp hj) hmn
     linarith
   have hM_eq :
       M * ((1 / (n : ℝ)) ^ (m + 1) / ((m + 1 : ℕ) : ℝ)) =
         (m.factorial : ℝ) /
           (((m + 1 : ℕ) : ℝ) * (n : ℝ) *
-            ∏ j ∈ Finset.range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) := by
+            ∏ j ∈ range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) := by
     dsimp [M]
     rw [hPend_eq]
     have hn_ne : (n : ℝ) ≠ 0 := hn_pos.ne'
     have hm1_ne : ((m + 1 : ℕ) : ℝ) ≠ 0 := by positivity
-    have hQ_ne : (∏ j ∈ Finset.range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) ≠ 0 := hQ_pos.ne'
+    have hQ_ne : (∏ j ∈ range m, ((n : ℝ) - ((j + 1 : ℕ) : ℝ))) ≠ 0 := hQ_pos.ne'
     rw [one_div_pow, pow_succ]
     field_simp
   rw [← hM_eq]

@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a346387
+-- oeis-a346387: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # A uniform permutation for Sun's reciprocal congruence
@@ -153,32 +155,6 @@ theorem sum_chain (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) :
       push_cast
       ring
     _ = 0 := by rw [← Nat.cast_pow, ZMod.natCast_self]
-
-private theorem telescope_Q (k : ℕ) :
-    (∑ i ∈ Finset.range k, (((i : ℚ) + 2) * (i + 3))⁻¹) =
-      1/2 - ((k : ℚ) + 2)⁻¹ := by
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-    rw [Finset.sum_range_succ, ih, Nat.cast_succ]
-    rw [show (k : ℚ) + 1 + 2 = k+3 by ring]
-    field_simp
-    ring
-
-/-- The rational edge sum of the cycle `2,3,…,n−3,1,n−2,n−1`,
-including its closing edge. This identity holds for composite sizes as well. -/
-theorem exact_chain (n : ℕ) (hn : 5 ≤ n) :
-    (∑ i ∈ Finset.range (n-5), (((i : ℚ)+2)*(i+3))⁻¹) +
-      ((n : ℚ)-3)⁻¹ + ((n : ℚ)-2)⁻¹ +
-      (((n : ℚ)-2)*(n-1))⁻¹ + (2*((n : ℚ)-1))⁻¹ =
-      (n : ℚ)^2 / (2*(n-2)*(n-1)) := by
-  rw [telescope_Q, Nat.cast_sub hn, Nat.cast_ofNat]
-  rw [show (n : ℚ)-5+2 = n-3 by ring, sub_add_cancel]
-  have hn' : (5 : ℚ) ≤ n := by exact_mod_cast hn
-  have h2 : (n : ℚ)-2 ≠ 0 := by linarith
-  have h1 : (n : ℚ)-1 ≠ 0 := by linarith
-  field_simp
-  ring
 
 end OMA.Sun
 

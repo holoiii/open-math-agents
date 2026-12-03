@@ -3,22 +3,14 @@ import Mathlib
 
 -- Step Erdos396.erdos_396.R1.H2.R1.H2: an explicit n with n (n-1) ... (n-17) dividing C(2n, n).
 -- Credit: @Salofe
-/-! A checked factorization and direct Kummer carry count for the length-18 witness. -/
+/-!
+We use @Salofe's length-18 witness and original Lucas primality certificates.
+The least common multiple of the certified prime powers from Kummer's theorem
+is divisible by the whole descending factorial. This avoids a second table
+giving the multiplicity of each prime in the window.
+-/
 
 namespace OMA.Helpers
-
-lemma kummer396_carries (p n : ℕ) (hp : p.Prime) :
-    padicValNat p ((2 * n).choose n) =
-      ((Finset.Ico 1 (2 * n + 1)).filter fun j => p ^ j ≤ 2 * (n % p ^ j)).card := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hlog : Nat.log p (2 * n) < 2 * n + 1 :=
-    lt_of_le_of_lt (Nat.log_le_self p (2 * n)) (Nat.lt_succ_self _)
-  rw [padicValNat_choose (by omega : n ≤ 2 * n) hlog]
-  have h2 : 2 * n - n = n := by omega
-  congr 1
-  apply Finset.filter_congr
-  intro j _
-  rw [h2, two_mul]
 
 -- Binary modular exponentiation with fuel: erdos396_pm m a f e = a ^ e % m when e < 2 ^ f.
 private def erdos396_pm (m a : ℕ) : ℕ → ℕ → ℕ
@@ -156,60 +148,26 @@ private theorem extendPrimes_prime (rows : List (ℕ × ℕ × List (ℕ × ℕ)
       · exact hk q hq
     · exact hk
 
-private def windowFactors : List (ℕ × ℕ) :=
-  [(2, 19), (3, 9), (5, 6), (7, 3), (11, 2), (13, 1),
-    (17, 1), (19, 1), (23, 1), (29, 1), (41, 1), (43, 2),
-    (47, 1), (71, 1), (79, 1), (89, 1), (107, 1), (127, 1),
-    (137, 1), (151, 1), (157, 1), (163, 1), (191, 1), (293, 1),
-    (347, 1), (379, 1), (563, 1), (829, 1), (1373, 1), (4201, 1),
-    (5009, 1), (5351, 1), (5503, 1), (6481, 1), (7129, 1), (8963, 1),
-    (10301, 1), (11489, 1), (12583, 1), (22907, 1), (35083, 1), (40639, 1),
-    (41023, 1), (51383, 1), (53309, 1), (95717, 1), (140729, 1), (144103, 1),
-    (150077, 1), (184157, 1), (227719, 1), (230203, 1), (390809, 1), (407707, 1),
-    (667103, 1), (1051277, 1), (1183993, 1), (2279447, 1), (4036171, 1), (4814779, 1),
-    (9531773, 1), (11461433, 1), (15754457, 1), (28837519, 1), (31055489, 1), (56040433, 1),
-    (203616431, 1), (416399407, 1), (489009011, 1), (499642747, 1), (1040026609, 1), (1330568599, 1),
-    (2579517293, 1), (2811892771, 1), (4205234533, 1), (5634166019, 1), (127699997339, 1), (152601406289, 1),
-    (341614073503, 1), (3416140735031, 1), (3759509492579, 1), (3763096156583, 1), (6543483673931, 1), (6832281470059, 1),
-    (10228561149857, 1)]
-
 private def witness : ℕ := 70020105129170771310930252
 
-private def earlyCarries (p : ℕ) : Finset ℕ :=
-  (Finset.Ico 1 90).filter (fun j => p ^ j ≤ 2 * (witness % p ^ j))
-
-private def windowCheck (pe : ℕ × ℕ) : Bool :=
-  decide (pe.1 ∈ extendPrimes smallPrimes lucasRows ∧
-    ¬ pe.1 ^ (pe.2 + 1) ∣ witness.descFactorial 18 ∧ pe.2 ≤ (earlyCarries pe.1).card)
+private def carries (p : ℕ) : ℕ :=
+  ((Finset.Ico 1 90).filter fun j => p ^ j ≤ witness % p ^ j + witness % p ^ j).card
 
 set_option maxRecDepth 30000 in
-set_option maxHeartbeats 1000000 in
-private theorem windowChecks : windowFactors.all windowCheck = true := by decide +kernel
-
+set_option maxHeartbeats 4000000 in
 private theorem witness_dvd : witness.descFactorial 18 ∣ witness.centralBinom := by
-  have windowPos : witness.descFactorial 18 ≠ 0 := by decide +kernel
-  have product : witness.descFactorial 18 = factorProduct windowFactors := by decide +kernel
-  rw [Nat.centralBinom_eq_two_mul_choose,
-    ← Nat.factorization_prime_le_iff_dvd windowPos (Nat.choose_pos (by omega)).ne']
-  intro p pp
-  rw [Nat.factorization_def _ pp, Nat.factorization_def _ pp, kummer396_carries p witness pp]
-  by_cases hd : p ∣ witness.descFactorial 18
-  · have hp : Fact p.Prime := ⟨pp⟩
-    rw [product] at hd
-    obtain ⟨_, hm, pd⟩ := (Prime.dvd_prod_iff pp.prime).mp hd
-    obtain ⟨⟨q, e⟩, hq, rfl⟩ := List.mem_map.mp hm
-    have check := List.all_eq_true.mp windowChecks (q, e) hq
-    obtain ⟨qmem, bound, carry⟩ := of_decide_eq_true check
-    have qp := extendPrimes_prime lucasRows smallPrimes smallPrimes_prime q qmem
-    obtain rfl := (Nat.prime_dvd_prime_iff_eq pp qp).mp (pp.dvd_of_dvd_pow pd)
-    have valuation : padicValNat p (witness.descFactorial 18) ≤ e := by
-      by_contra! h
-      exact bound ((padicValNat_dvd_iff_le windowPos).mpr h)
-    refine valuation.trans (carry.trans (Finset.card_le_card ?_))
-    apply Finset.filter_subset_filter
-    exact Finset.Ico_subset_Ico_right (by decide : 90 ≤ 2 * witness + 1)
-  · rw [padicValNat.eq_zero_of_not_dvd hd]
-    exact Nat.zero_le _
+  let primes := (extendPrimes smallPrimes lucasRows).toFinset
+  have covered : witness.descFactorial 18 ∣ primes.lcm (fun p => p ^ carries p) := by
+    decide +kernel
+  refine covered.trans (Finset.lcm_dvd ?_)
+  intro p hp
+  have prime := extendPrimes_prime lucasRows smallPrimes smallPrimes_prime p
+    (List.mem_toFinset.mp hp)
+  have hlog : Nat.log p (witness + witness) < 90 :=
+    (Nat.log_anti_left (by decide : 1 < 2) prime.two_le).trans_lt (by decide +kernel)
+  apply (prime.pow_dvd_iff_le_factorization (Nat.centralBinom_ne_zero witness)).mpr
+  rw [Nat.centralBinom_eq_two_mul_choose, two_mul,
+    Nat.factorization_choose' prime hlog, carries]
 
 end OMA.Helpers
 

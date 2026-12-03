@@ -1,26 +1,10 @@
 import OMAStatements.S_oeis_a340615
 import Mathlib
 
-open OMA.S_oeis_a340615
-
-namespace OMA.S_oeis_a340615
-
-theorem kk_small (m : ℝ) (hm : 1 < m) (n : ℕ) (hn : n ≤ 4) : kk m n = n := by
-  unfold kk
-  have h5 : (0 : ℝ) < m * 5 := by positivity
-  have : ⌊((n : ℝ) + 1) / (m * 5)⌋₊ = 0 := by
-    rw [Nat.floor_eq_zero, div_lt_one h5]
-    have : (n : ℝ) ≤ 4 := by exact_mod_cast hn
-    nlinarith
-  omega
-
-end OMA.S_oeis_a340615
-
+-- f m 1 = 2 = f m 4 for every m > 1, so f m is not injective.
+open OMA.S_oeis_a340615 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a340615.main := by
   intro m hm hb
-  have h1 := kk_small m hm 1 (by norm_num)
-  have h4 := kk_small m hm 4 (by norm_num)
-  have : f m 1 = f m 4 := by
-    simp [f, h1, h4]
-  have := hb.1 this
-  omega
+  have h (n : ℕ) (hn : (n : ℝ) ≤ 4) : kk m n = n := by
+    rw [kk, Nat.floor_eq_zero.2 ((div_lt_one (by linarith)).2 (by linarith)), add_zero]
+  exact absurd (hb.1 (a₁ := 1) (a₂ := 4) (by simp [f, h 1 (by norm_num), h 4 (by norm_num)])) (by decide)

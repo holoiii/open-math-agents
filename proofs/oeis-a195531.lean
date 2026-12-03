@@ -5,44 +5,6 @@ import OMAStatements.S_oeis_a195531
 namespace MSL531
 open OMA.S_oeis_a195531
 
-private theorem hyp_odd_true (n : ℕ) :
-  2 * oddHyp (evenConvergent n) =
-    (oddConvergent n).1^2 + (oddConvergent n).2^2 := by
-  simp only [oddHyp,oddConvergent]
-  ring
-
-private theorem pell_even (n : ℕ) :
-    (evenConvergent n).1^2 - 3*(evenConvergent n).2^2 = 1 := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    change (stride (evenConvergent n)).1^2 -
-      3*(stride (evenConvergent n)).2^2 = 1
-    dsimp [stride]
-    nlinarith [ih]
-
-private theorem parity_even (n : ℕ) :
-    ((evenConvergent n).1%2=0 ∧ (evenConvergent n).2%2=1) ∨
-    ((evenConvergent n).1%2=1 ∧ (evenConvergent n).2%2=0) := by
-  induction n with
-  | zero => left; decide
-  | succ n ih =>
-    change ((2*(evenConvergent n).1+3*(evenConvergent n).2)%2=0 ∧
-       ((evenConvergent n).1+2*(evenConvergent n).2)%2=1) ∨
-      ((2*(evenConvergent n).1+3*(evenConvergent n).2)%2=1 ∧
-       ((evenConvergent n).1+2*(evenConvergent n).2)%2=0)
-    omega
-
-private theorem parity_odd (n : ℕ) :
-    (oddConvergent n).1%2=1 ∧ (oddConvergent n).2%2=1 := by
-  obtain h|h := parity_even n
-  · dsimp [oddConvergent]; omega
-  · dsimp [oddConvergent]; omega
-
-private theorem hyp_even_true (n : ℕ) :
-    evenHyp (evenConvergent n) =
-      (evenConvergent n).1^2 + (evenConvergent n).2^2 := rfl
-
 private theorem b_even (k : ℕ) :
     b (2*k) = evenHyp (evenConvergent k) := by
   simp [b]
@@ -95,9 +57,6 @@ theorem b_rec (n : ℕ) :
     rw [ho]
     exact rec_odd (n/2)
 
-theorem init : a 0=0 ∧ a 1=5 ∧ a 2=17 ∧ a 3=65 := by
-  decide +kernel
-
 theorem a_rec (n : ℕ) :
     a (n+4)=3 * a (n+3)+3 * a (n+2)-a (n+1) := by
   dsimp [a]
@@ -144,86 +103,6 @@ theorem main531 :
   (((1-3*X-3*X^2+X^3)*mk a : ℤ⟦X⟧) = X*(5+2*X-X^2)) := by
   exact ⟨a_rec,gf⟩
 
-
-private theorem pair_pos (n : ℕ) :
-    0 < (evenConvergent n).1 ∧ 0 < (evenConvergent n).2 := by
-  induction n with
-  | zero => exact ⟨by norm_num [evenConvergent], by norm_num [evenConvergent]⟩
-  | succ n ih =>
-    change 0 < 2*(evenConvergent n).1+3*(evenConvergent n).2 ∧
-      0 < (evenConvergent n).1+2*(evenConvergent n).2
-    omega
-
-private theorem even_pair_coprime (n : ℕ) :
-    Nat.Coprime (evenConvergent n).1.natAbs (evenConvergent n).2.natAbs := by
-  change Int.gcd (evenConvergent n).1 (evenConvergent n).2 = 1
-  have h := pell_even n
-  apply Nat.dvd_one.mp
-  apply Int.gcd_dvd_iff.mpr
-  refine ⟨(evenConvergent n).1,-3*(evenConvergent n).2,?_⟩
-  change (1:ℤ) =
-    (evenConvergent n).1*(evenConvergent n).1 +
-    (evenConvergent n).2*(-3*(evenConvergent n).2)
-  nlinarith
-
-private theorem odd_pell (n : ℕ) :
-    (oddConvergent n).1^2 - 3*(oddConvergent n).2^2 = -2 := by
-  have h := pell_even n
-  dsimp [oddConvergent]
-  nlinarith [h]
-
-private theorem odd_pair_coprime (n : ℕ) :
-    Nat.Coprime (oddConvergent n).1.natAbs (oddConvergent n).2.natAbs := by
-  change Int.gcd (oddConvergent n).1 (oddConvergent n).2 = 1
-  have h := odd_pell n
-  let p := (oddConvergent n).1
-  let q := (oddConvergent n).2
-  have hd2 : Int.gcd p q ∣ 2 := by
-    apply Int.gcd_dvd_iff.mpr
-    refine ⟨-p,3*q,?_⟩
-    change (2:ℤ) = p*(-p)+q*(3*q)
-    nlinarith [h]
-  have hdle : Int.gcd p q ≤ 2 := Nat.le_of_dvd (by decide) hd2
-  have hmod := (parity_odd n).1
-  change p % 2 = 1 at hmod
-  have hp2 : ¬ (2:ℤ) ∣ p := by
-    intro hh
-    have hh0 : p % 2 = 0 := Int.emod_eq_zero_of_dvd hh
-    omega
-  have hdodd : Int.gcd p q ≠ 2 := by
-    intro hd
-    have hh : (2:ℤ) ∣ p := by
-      have hdiv : ((Int.gcd p q:ℕ):ℤ) ∣ p := Int.gcd_dvd_left p q
-      norm_num [hd] at hdiv ⊢
-      exact hdiv
-    exact hp2 hh
-  have hpositive : 0 < Int.gcd p q := by
-    by_contra hdnot
-    have hd0 : Int.gcd p q = 0 := by omega
-    have hh : ((Int.gcd p q:ℕ):ℤ) ∣ p := Int.gcd_dvd_left p q
-    rw [hd0] at hh
-    have p0 : p = 0 := by simpa using hh
-    omega
-  change Int.gcd p q = 1
-  omega
-
-theorem primitive_hypotenuse (n : ℕ) :
-    (if n%2=0 then
-      (evenConvergent (n/2)).1^2+(evenConvergent (n/2)).2^2
-     else
-      ((oddConvergent (n/2)).1^2+(oddConvergent (n/2)).2^2)/2)
-       = b n := by
-  by_cases h : n%2=0
-  · simp [b,h,evenHyp]
-  · have hh := hyp_odd_true (n/2)
-    simp only [if_neg h]
-    rw [show b n = oddHyp (evenConvergent (n/2)) by simp [b,h]]
-    omega
-
-private theorem published_initial_terms :
-    a 1=5 ∧ a 2=17 ∧ a 3=65 ∧ a 4=241 ∧ a 5=901 ∧
-    a 6=3361 ∧ a 7=12545 ∧ a 8=46817 := by
-  decide +kernel
 
 end MSL531
 

@@ -59,23 +59,17 @@ private def localBlock (b r : ℕ) (i : Fin 7) : Finset (Vertex b r) :=
 
 private lemma mem_local {b r : ℕ} (v : Blocks b) (i : Fin 7) :
     blockEmbedding b r v ∈ localBlock b r i ↔ v.1 = i := by
-  constructor
-  · intro h
-    obtain ⟨w, _, hw⟩ := Finset.mem_map.1 h
-    have he : (⟨i, w⟩ : Blocks b) = v := (blockEmbedding b r).injective hw
-    exact (congrArg Sigma.fst he).symm
-  · rcases v with ⟨j, w⟩
-    intro hj
-    change j = i at hj
-    subst j
-    exact Finset.mem_map.2 ⟨w, Finset.mem_univ _, rfl⟩
+  refine ⟨fun h => ?_, ?_⟩
+  · obtain ⟨w, _, hw⟩ := mem_map.1 h
+    exact congrArg Sigma.fst ((blockEmbedding b r).injective hw : (⟨i, w⟩ : Blocks b) = v).symm
+  · rintro rfl
+    exact mem_map.2 ⟨v.2, mem_univ _, rfl⟩
 
 private lemma center_disjoint_local (b r : ℕ) (i : Fin 7) :
     Disjoint (center b r) (localBlock b r i) := by
-  refine Finset.disjoint_left.2 ?_
-  intro v hv hw
-  obtain ⟨a, _, rfl⟩ := Finset.mem_map.1 hv
-  obtain ⟨x, _, hx⟩ := Finset.mem_map.1 hw
+  refine disjoint_left.2 fun v hv hw => ?_
+  obtain ⟨a, _, rfl⟩ := mem_map.1 hv
+  obtain ⟨x, _, hx⟩ := mem_map.1 hw
   cases hx
 
 private lemma sum_size (b : ℕ) : (∑ i : Fin 7, size b i) = 6838 * b := by
@@ -91,13 +85,7 @@ private lemma center_degree (b r : ℕ) (a : Fin (3162 * b)) :
   have h : (graph b r).neighborFinset (Sum.inl a) = allBlocks b r := by
     ext x
     rw [SimpleGraph.mem_neighborFinset]
-    rcases x with x | (x | x)
-    · change False ↔ (Sum.inl x : Vertex b r) ∈ allBlocks b r
-      simp [allBlocks, Finset.mem_map, blockEmbedding_apply]
-    · change True ↔ (Sum.inr (Sum.inl x) : Vertex b r) ∈ allBlocks b r
-      exact ⟨fun _ => Finset.mem_map.2 ⟨x, Finset.mem_univ _, rfl⟩, fun _ => trivial⟩
-    · change False ↔ (Sum.inr (Sum.inr x) : Vertex b r) ∈ allBlocks b r
-      simp [allBlocks, Finset.mem_map, blockEmbedding_apply]
+    rcases x with x | (x | x) <;> simp [graph, allBlocks, blockEmbedding_apply]
   simp [SimpleGraph.degree, h, allBlocks, Blocks, Fintype.card_sigma, sum_size]
 
 private lemma block_degree (b r : ℕ) (v : Blocks b) :
@@ -128,11 +116,8 @@ private lemma block_degree (b r : ℕ) (v : Blocks b) :
 
 private lemma padding_degree (b r : ℕ) (v : Fin r) :
     (graph b r).degree (Sum.inr (Sum.inr v)) = 0 := by
-  have h : (graph b r).neighborFinset (Sum.inr (Sum.inr v)) = ∅ := by
-    ext x
-    rw [SimpleGraph.mem_neighborFinset]
-    rcases x with x | (x | x) <;> exact iff_of_false id (Finset.notMem_empty _)
-  rw [SimpleGraph.degree, h, Finset.card_empty]
+  rw [← card_neighborFinset_eq_degree, card_eq_zero, eq_empty_iff_forall_notMem]
+  rintro (x | (x | x)) h <;> exact False.elim ((mem_neighborFinset _ _ _).1 h)
 
 /-- The degree sum counts cross edges twice and the ordered pairs within each clique. -/
 private lemma twice_edges (b r : ℕ) (hb : 1 ≤ b) :
@@ -178,13 +163,8 @@ private lemma triangle_bound {b r : ℕ} {T Y : Finset (Vertex b r)}
   obtain ⟨u, hu, v, hv, huv⟩ := Finset.one_lt_card.1 (by rw [hT.card_eq]; decide)
   have huvAdj := hT.isClique hu hv huv
   have hblock : ∃ t : Blocks b, blockEmbedding b r t ∈ T := by
-    rcases u with u | (u | u)
-    · rcases v with v | (v | v)
-      · exact False.elim huvAdj
-      · exact ⟨v, hv⟩
-      · exact False.elim huvAdj
-    · exact ⟨u, hu⟩
-    · rcases v with v | (v | v) <;> exact False.elim huvAdj
+    rcases u with u | (u | u) <;> rcases v with v | (v | v) <;>
+      first | exact ⟨u, hu⟩ | exact ⟨v, hv⟩ | exact False.elim huvAdj
   obtain ⟨t, ht⟩ := hblock
   let i := t.1
   have hregion : T ⊆ region b r i := by
@@ -265,16 +245,11 @@ theorem OMA.solution : type_of% @Erdos1034.erdos_1034.variants.upper_bound := by
       exact ⟨e.symm u, Finset.mem_map.2 ⟨u, hu, rfl⟩,
         e.symm w, Finset.mem_map.2 ⟨w, hw, rfl⟩,
         fun h => huw (e.symm.injective h), hvu, hvw⟩
-    have hh := triangle_bound ht hy
-    rw [Finset.card_map] at hh
-    have hhR : (Y.card : ℝ) ≤ 4188 * (b : ℝ) := by exact_mod_cast hh
+    have hhR : (Y.card : ℝ) ≤ 4188 * (b : ℝ) := by
+      exact_mod_cast (card_map _).symm.trans_le (triangle_bound ht hy)
     have hlR : (10000 : ℝ) * (b : ℝ) ≤ n := by exact_mod_cast hl
     have hs : Real.sqrt (5 / 2) ≤ (15812 : ℝ) / 10000 := by
       rw [Real.sqrt_le_iff]
       norm_num
-    have hcoeff : (4188 : ℝ) / 10000 ≤ 2 - Real.sqrt (5 / 2) + ε := by linarith
-    calc
-      (Y.card : ℝ) ≤ 4188 * (b : ℝ) := hhR
-      _ ≤ (4188 / 10000 : ℝ) * (n : ℝ) := by linarith
-      _ ≤ (2 - Real.sqrt (5 / 2) + ε) * (n : ℝ) :=
-        mul_le_mul_of_nonneg_right hcoeff (Nat.cast_nonneg n)
+    linarith [mul_nonneg (by linarith : (0 : ℝ) ≤ 2 - Real.sqrt (5 / 2) + ε - 4188 / 10000)
+      (Nat.cast_nonneg n : (0 : ℝ) ≤ n)]

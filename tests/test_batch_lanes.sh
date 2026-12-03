@@ -36,6 +36,34 @@ printf 'MemTotal: 16000000 kB\nMemAvailable: 1000 kB\n' > "$BC/memory"
 blocked "$now"
 printf 'MemTotal: 16000000 kB\nMemAvailable: 5000000 kB\n' > "$BC/memory"
 
+# An idle worker loses main, recovers at the next scheduled refresh, then loses it again.
+(
+  clock=1000; BATCH_DEADLINE=1245
+  git init -q --bare "$scratch/upstream.git"
+  git -C "$WS" push -q "$scratch/upstream.git" HEAD:refs/heads/main
+  date() { echo "$clock"; }
+  sleep() { clock=$((clock + $1)); }
+  git() {
+    case "$3" in
+      fetch)
+        echo "$((clock - 1000))" >> "$scratch/main-attempts"
+        local remote="$scratch/offline.git"
+        if (( clock >= 1120 && clock < 1240 )); then remote="$scratch/upstream.git"; fi
+        command git -c "remote.origin.url=file://$remote" "$@" ;;
+      ls-remote) return 1 ;;
+      *) command git "$@" ;;
+    esac
+  }
+  pick() {
+    case "$clock" in
+      1000|1120|1240) echo "$clock $LAST_MAIN $EXTRA_UNTIL" >> "$scratch/main-freshness" ;;
+    esac
+  }
+  worker
+  diff -u <(printf '%s\n' 0 120 240) "$scratch/main-attempts"
+  diff -u <(printf '%s\n' '1000 0 0' '1120 1120 4102444800' '1240 1120 0') "$scratch/main-freshness"
+)
+
 git() { case "$3" in show) command git "$@" ;; fetch|checkout|ls-remote) return 0 ;; *) return 1 ;; esac; }
 describe() { :; }
 sleep() { command sleep 0.03; }

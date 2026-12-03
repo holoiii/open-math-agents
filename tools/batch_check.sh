@@ -73,6 +73,10 @@ lint_in_sandbox() {
 prepare() {  # $1 work dir, $2 PR, $3 merge commit
   local W="$1" PR="$2" M="$3" ST F module
   rm -rf "$W"; mkdir -p "$W/root" "$W/out"
+  # A merge commit described from its head (describe_merge_heads) is read through that head: its parent P is an
+  # ancestor of M^1, M^1 is on main, M's tree is not M^1's, and P..head is one added file not on main, so the head
+  # against its parent shows the same one-file diff and file as the merge commit (tools/batch_heads.py merges).
+  M=$(judged_commit "$M")
   # Exactly one new file under proofs/, reductions/ or statements/ (check-proof.yml, same texts).
   git -C "$WS" diff --name-status "$M^1" "$M" > "$W/diff.txt" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the pull request diff"}' > "$W/verdict.json"; return 0; }
   if [ "$(wc -l < "$W/diff.txt")" != "1" ]; then
@@ -84,9 +88,16 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
   fi
   git -C "$WS" show "$M:$F" > "$W/submission.lean" 2>/dev/null || { echo '{"verdict":"fault","reason":"could not read the submitted file"}' > "$W/verdict.json"; return 0; }
   # Already on main? (shortest-proof rule for a proof; anything else is turned away)
-  if git -C "$WS" cat-file -e "HEAD:$F" 2>/dev/null; then
+  # (from the trees, git ls-tree: in the batch job's blob-less clone `cat-file -e` fetches the blob, and a failed fetch
+  # read as "not on main" skipped the shortest-proof rule. Present, absent or unknown: main's tree, or the proof on main,
+  # that cannot be read is "defer", tried again later and never the author's fault; record() publishes it as a fault)
+  local ON
+  ON=$(git -C "$WS" ls-tree HEAD -- "$F" 2>/dev/null) ||
+    { echo '{"verdict":"defer","reason":"could not read main'"'"'s tree (whether the file is on main): tried again"}' > "$W/verdict.json"; return 0; }
+  if [ -n "$ON" ]; then
     if printf '%s' "$F" | grep -q '^proofs/'; then
-      git -C "$WS" show "HEAD:$F" > "$W/old.lean"
+      git -C "$WS" show "HEAD:$F" > "$W/old.lean" 2>/dev/null ||
+        { echo '{"verdict":"defer","reason":"could not read the proof on main (shortest-proof rule): tried again"}' > "$W/verdict.json"; return 0; }
       local RES NEW OLD; read -r RES NEW OLD < <(python3 -I "$WS/tools/prooflen.py" "$W/old.lean" "$W/submission.lean")
       if [ "$RES" != shorter ]; then
         FILE="$F" NEW="$NEW" OLD="$OLD" OUTF="$W/verdict.json" python3 -I -c 'import json,os; json.dump({"verdict":"rejected","reason":"already proved: "+os.environ["FILE"]+" is on main. A new proof replaces it only if it is at least 5% and 20 characters shorter, comments and spaces not counted (yours: "+os.environ["NEW"]+", current: "+os.environ["OLD"]+"); otherwise take another problem"},open(os.environ["OUTF"],"w"))'
@@ -198,6 +209,8 @@ try:
 except Exception:
     d = {"verdict": "fault", "reason": "unreadable verdict"}
 v = d.get("verdict")
+if v == "defer":   # (prepare: main could not be read; the merger's pipeline knows faults, which it retries)
+    v = "fault"
 if v not in ("accepted", "rejected", "fault"):
     v, d["reason"] = "fault", "unknown verdict"
 s = lambda k: d.get(k) if isinstance(d.get(k), str) else None
@@ -219,7 +232,9 @@ PY
   # before its statement or reduction (owner's rule, 30 Nov, #146024): that rejection is published, even when main
   # has the prerequisite by now, and the merger closes the pull request for good (verdict_one.sh, filed-early).
   if [[ $V == rejected && -s "$W/file" ]] && grep -q '"missingPrerequisite"' "$W/verdict.json"; then
-    local dependency entry proof problem
+    local dependency entry proof problem first="$M^1"
+    # No merge ref (the head stands in for it, read_open_refs): the merge GitHub would make has main now as first parent.
+    if [[ $M == "$H" ]]; then first=HEAD; fi
     dependency=$(jq -er '.missingPrerequisite | strings' "$W/verdict.json") || dependency=""
     proof=$(<"$W/file")
     problem=${proof#proofs/}
@@ -228,8 +243,18 @@ PY
        { [[ $dependency == "statements/$problem" ]] ||
          [[ $problem =~ ^(.+\.R[0-9]{1,2})\.H[1-4]\.lean$ && $dependency == "reductions/${BASH_REMATCH[1]}.lean" ]]; } &&
        [[ ! -e "$W/root/$dependency" ]]; then
-      if [[ ! -f "$WS/$dependency" ]]; then
-        if entry=$(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null); then
+      # Described from its head (describe_merge_heads): the rule reads main as GitHub merged it (the merge commit's
+      # first parent), so this one merge commit is fetched now, the only time that route needs it (by SHA, else by its
+      # ref as fetch_batch_refs does; a ref that moved since leaves M missing: a fault, retried).
+      if [[ $first != HEAD && $(judged_commit "$M") != "$M" ]] &&
+         ! { { git -C "$WS" fetch -q --no-tags --depth 2 origin "+$M:refs/oma/m/$PR" 2>/dev/null ||
+               git -C "$WS" fetch -q --no-tags --depth 2 origin "+refs/pull/$PR/merge:refs/oma/m/$PR" 2>/dev/null; } &&
+             [[ $(git --no-lazy-fetch -C "$WS" rev-parse -q --verify "$M^2" 2>/dev/null) == "$H" ]]; }; then
+        V=fault
+      elif [[ ! -f "$WS/$dependency" ]]; then
+        if [[ $first == HEAD ]]; then
+          refresh_worker_main || V=fault
+        elif entry=$(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null); then
           case "$entry" in
             "100644 blob "*|"100755 blob "*) refresh_worker_main || V=fault ;;
           esac
@@ -239,7 +264,7 @@ PY
       fi
       if [[ $V == fault ]]; then
         OUT=$(jq -c '.verdict = "fault" | .reason = "could not verify the prerequisite against main"' <<< "$OUT") || return 0
-      elif [[ -f "$WS/$dependency" ]] && [[ $(git -C "$WS" ls-tree "$M^1" -- "$dependency" 2>/dev/null) == 100[67][45][45]" blob "* ]]; then
+      elif [[ -f "$WS/$dependency" ]] && [[ $(git -C "$WS" ls-tree "$first" -- "$dependency" 2>/dev/null) == 100[67][45][45]" blob "* ]]; then
         log "#$PR: main now has the prerequisite; keeping this head eligible for a full check"
         return 0
       fi
@@ -296,6 +321,108 @@ past_deadline() {
   (( ${BATCH_DEADLINE:-0} > 0 && $(date -u +%s) >= BATCH_DEADLINE )) || [[ -e "$BC/stop" ]]
 }
 
+# Pull requests with no merge ref. Since 30 Nov ~18:20 UTC GitHub has not computed the test merge of most new
+# pull requests: no refs/pull/<n>/merge, so check-proof cannot start (startup_failure) and read_open_refs never listed
+# them. While .github/batch-head-routes is on main, the census describes such a pull request once from its head
+# (tools/batch_heads.py: one parent that main contains, exactly one added file, not on main: the diff GitHub's merge
+# would show) and its owner checks it with the head in place of the merge commit. Every pull request that has a merge
+# ref keeps its route exactly as before; delete the file to go back.
+head_routes_on() { [[ -n $(git --no-lazy-fetch -C "$WS" ls-tree --name-only HEAD -- .github/batch-head-routes 2>/dev/null) ]]; }
+
+# main's commits only (no trees), HEAD_GRAPH_DEPTH deep: tools/batch_heads.py finds a head's parent among them.
+head_graph() {  # $1 a main commit the graph must hold
+  local graph="$BC/graph.git"
+  if [[ ! -d $graph ]]; then
+    git init -q --bare "$graph" && git -C "$graph" remote add origin "$(git -C "$WS" remote get-url origin)" &&
+      git -C "$graph" config remote.origin.promisor true && git -C "$graph" config remote.origin.partialclonefilter tree:0 || return 1
+  fi
+  git -C "$graph" cat-file -e "$1^{commit}" 2>/dev/null ||
+    timeout 120 git -C "$graph" fetch -q --no-tags --filter=tree:0 --depth "${HEAD_GRAPH_DEPTH:-20000}" origin "$1"
+}
+
+# Heads by SHA from one trusted listing, 400 at a time, as fetch_batch_refs does for merge commits ($2: extra options).
+fetch_heads() {  # $1 rows "pr head"
+  local offset; local -a refs=() chunk=() named=()
+  mapfile -t refs < <(awk '{print "+" $2 ":refs/oma/h/" $1}' "$1")
+  for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
+    if past_deadline || (( ${HEAD_DEADLINE:-0} > 0 && $(date -u +%s) >= HEAD_DEADLINE )); then
+      log "heads: deadline reached, $(( ${#refs[@]} - offset )) heads left unfetched"; return 0
+    fi
+    chunk=("${refs[@]:offset:400}")
+    # depth 2: the head and its parent, nothing older, whatever history a head brings
+    timeout 300 git -C "$WS" fetch -q --no-tags --depth 2 "${@:2}" origin "${chunk[@]}" 2>/dev/null && continue
+    named=(); for spec in "${chunk[@]}"; do named+=("+refs/pull/${spec##*/}/head:${spec#*:}"); done
+    printf '%s\n' "${named[@]}" | xargs -r -n 100 timeout 120 git -C "$WS" fetch -q --no-tags --depth 2 "${@:2}" origin 2>/dev/null || true
+  done
+}
+
+# Merge commits with their two parents (main as GitHub merged it, the head) as commit objects only, 400 by SHA from the
+# same trusted listing, into a store of their own (no trees: three small objects each, nothing for GitHub to
+# delta-compress): enough for tools/batch_heads.py merges to keep only the merges that provably read the same through
+# their head (GitHub's merge of this very head, on main, the head's parent an ancestor of main as merged, a tree that
+# differs from main as merged).
+probe_merges() {  # $1 rows "pr head merge", $2 main (in $BC/graph.git); prints the rows provably read the same via the head
+  local store="$BC/merges.git" offset rc; local -a refs=()
+  if [[ ! -d $store ]]; then
+    git init -q --bare "$store" && git -C "$store" remote add origin "$(git -C "$WS" remote get-url origin)" &&
+      git -C "$store" config remote.origin.promisor true && git -C "$store" config remote.origin.partialclonefilter tree:0 || return 1
+  fi
+  mapfile -t refs < <(awk '{print "+" $3 ":refs/oma/m/" $1}' "$1")
+  for (( offset=0; offset<${#refs[@]}; offset+=400 )); do
+    if past_deadline; then log "heads: deadline reached, $(( ${#refs[@]} - offset )) merge commits not probed" >&2; break; fi
+    # a chunk that fails (a commit no longer advertised) is simply not judged from its heads: today's path takes it.
+    # One that times out ends the probe: a slow GitHub is not asked twice for the same rows (probe, then merge fetch).
+    rc=0; timeout 120 git -C "$store" fetch -q --no-tags --depth 2 --filter=tree:0 origin "${refs[@]:offset:400}" 2>/dev/null || rc=$?
+    if (( rc == 124 )); then log "heads: merge probe timed out, $(( ${#refs[@]} - offset )) merge commits fetched as before" >&2; break; fi
+  done
+  python3 -I "$WS/tools/batch_heads.py" merges "$store" "$BC/graph.git" "$2" < "$1"
+}
+
+# Pull requests that have a merge ref, while .github/batch-head-routes is on main. A merge commit M that probe_merges
+# keeps (M = GitHub's merge of the current head; M^1 on main; the head's one parent P an ancestor of M^1; M's tree not
+# M^1's) and whose head tools/batch_heads.py describe proves (P..head exactly one added file
+# proofs|reductions|statements/<id>.lean; not on main) has M^1..M equal to P..head and M:<file> equal to head:<file>
+# (batch_heads.py merges says why). It gets the very meta.tsv row its merge commit gives (merge, head, head time, 1,
+# file, 1: same routes, same picks, same published route files), and via-head.tsv names the head that prepare() reads
+# in place of the merge commit. The merge commit's trees (a ~2 MB proofs/ tree per pull request) and main as GitHub
+# merged it are not fetched. Everything else (a merge of an older head, a head stacked on a commit main got after the
+# merge was computed, a file main as merged already had, another base branch, a head not proved, a commit that did not
+# arrive) is left in new_rest.txt and goes through its merge commit exactly as before.
+describe_merge_heads() {
+  local main; local -a filter=()
+  cp "$BC/new.txt" "$BC/new_rest.txt" || return 1
+  if [[ $CMD == discover ]]; then filter=(--filter=blob:none); fi
+  git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
+  # merge commits already held cost nothing more: they keep today's path
+  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} $2 != $3 && f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/merge_rows.txt"
+  [[ -s $BC/merge_rows.txt ]] || return 0
+  main=$(git -C "$WS" rev-parse -q --verify refs/oma/main || git -C "$WS" rev-parse HEAD) && head_graph "$main" ||
+    { log "heads: main's commit graph unavailable, merge commits fetched as before" >&2; return 0; }
+  probe_merges "$BC/merge_rows.txt" "$main" > "$BC/merge_fresh.txt" || return 0
+  [[ -s $BC/merge_fresh.txt ]] || return 0
+  awk '{print $1, $2}' "$BC/merge_fresh.txt" > "$BC/merge_heads.txt"
+  fetch_heads "$BC/merge_heads.txt" "${filter[@]}"
+  python3 -I "$WS/tools/batch_heads.py" describe "$WS" "$BC/graph.git" "$main" < "$BC/merge_heads.txt" > "$BC/merge_described.txt" || return 0
+  awk -F'\t' 'FILENAME == ARGV[1] {split($0, f, " "); m[f[1] " " f[2]] = f[3]; next}
+       $3 != "-" && (($1 " " $2) in m) {print m[$1 " " $2] "\t" $2 "\t" $3}' \
+    "$BC/merge_fresh.txt" "$BC/merge_described.txt" > "$BC/merge_proved.tsv"
+  : > "$BC/merge_proved.txt"
+  cut -f2 "$BC/merge_proved.tsv" | git --no-lazy-fetch -C "$WS" log --no-walk=unsorted --stdin --format='%H %ct' > "$BC/merge_times.txt" 2>/dev/null
+  awk -F'\t' -v meta="$BC/meta.tsv" -v via="$BC/via-head.tsv" -v proved="$BC/merge_proved.txt" \
+      'FILENAME == ARGV[1] {split($0, f, " "); t[f[1]] = f[2]; next}
+       ($2 in t) {print $1 "\t" $2 "\t" t[$2] "\t1\t" $3 "\t1" >> meta; print $1 "\t" $2 >> via; print $1 >> proved}' \
+    "$BC/merge_times.txt" "$BC/merge_proved.tsv"
+  # new.txt itself stays whole: discover() publishes its exact routes from it and meta.tsv
+  awk 'FILENAME == ARGV[1] {p[$1] = 1; next} !($3 in p)' "$BC/merge_proved.txt" "$BC/new.txt" > "$BC/new_rest.txt"
+  log "heads: $(wc -l < "$BC/merge_proved.txt") of $(wc -l < "$BC/merge_rows.txt") merge refs described from their heads (merge trees not fetched)" >&2
+}
+
+# The commit prepare() reads for a listed merge commit: the head that describe_merge_heads described it from
+# (via-head.tsv), otherwise the merge commit itself.
+judged_commit() {  # $1 merge commit
+  [[ -s $BC/via-head.tsv ]] && awk -v m="$1" '$1 == m {h = $2} END {if (h == "") exit 1; print h}' "$BC/via-head.tsv" || echo "$1"
+}
+
 # The workflow may already have loaded these routes. Read the same trusted
 # census once for any additional shards enabled in this worker version.
 load_worker_routes() {
@@ -307,6 +434,10 @@ load_worker_routes() {
   if uses_pinned_refs && [[ -s "$census/discovery.tsv" ]]; then
     python3 -I "$WS/tools/batch_routes.py" load-exact "$census/discovery.tsv" "$BC/other_exact.tsv" "$SHARD" "$SHARDS" ||
       rm -f "$BC/other_exact.tsv"
+  fi
+  if [[ -s "$census/head-routes.tsv" ]] && head_routes_on; then
+    python3 -I "$WS/tools/batch_routes.py" load-heads "$census/head-routes.tsv" "$BC/head_routes.tsv" "$SHARD" "$SHARDS" ||
+      rm -f "$BC/head_routes.tsv"
   fi
 }
 
@@ -357,31 +488,49 @@ describe() {
   # pick() already skips these exact PR + head pairs. Exclude them before
   # every shard fetches their merge commits. Keep open.txt intact for
   # publication, and leave historical batch receipts to the recovery rules.
-  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" exact="$BC/other_exact.tsv" report=""
+  local reviewed="$BC/reviewed.tsv" other="$BC/other_routes.tsv" exact="$BC/other_exact.tsv" heads="$BC/head_routes.tsv" report=""
   # A route is usable only for the same merge and submitted head. Its owner
-  # still fetches the ref and derives the full diff locally before selection.
+  # still derives the full diff locally before selection: from the merge
+  # commit, or from the head that describe_merge_heads proves for that merge.
   if [[ ( -s "$other" || -s "$exact" ) && ! -e "$BC/routes.logged" ]]; then report=1; fi
   [[ -r "$reviewed" ]] || reviewed=/dev/null
   [[ -r "$other" ]] || other=/dev/null
   [[ -r "$exact" ]] || exact=/dev/null
+  [[ -r "$heads" ]] || heads=/dev/null
+  # A pull request listed with its head for merge commit (no merge ref) is this shard's only when the census route
+  # says so (column 4); the owner proves it again from the head (describe_heads) before anything is picked.
   awk -v report="$report" 'FILENAME == ARGV[1] || FILENAME == ARGV[2] {if (NF >= 2) answered[$1, $2] = 1; next}
        FILENAME == ARGV[3] {seen[$1] = 1; next}
        FILENAME == ARGV[4] {elsewhere[$1, $2] = 1; next}
        FILENAME == ARGV[5] {routed[$1, $2, $3] = 1; next}
+       FILENAME == ARGV[6] {if ($4 != "own") headed[$1, $2] = 1; next}
        !(($1, $2) in answered) && !($3 in seen) {
-         if (($3, $2) in elsewhere || ($1, $2, $3) in routed) skipped++; else print
+         if (($3, $2) in elsewhere || ($1, $2, $3) in routed || ($2 == $3 && ($1, $2) in headed)) skipped++; else print
        }
        END {if (report) print "batch: left " skipped+0 " verified merge refs to their owning shards" > "/dev/stderr"}' \
-    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$exact" "$BC/open.txt" > "$BC/new.txt"
+    "$reviewed" "$BC/rej.tsv" "$BC/meta.tsv" "$other" "$exact" "$heads" "$BC/open.txt" > "$BC/new.txt"
   if [[ -n "$report" ]]; then touch "$BC/routes.logged"; fi
   describe_pending
 }
 
 describe_pending() {
   [ -s "$BC/new.txt" ] || return 0
+  # rows whose merge commit is their head (no merge ref): described from the head, never fetched as a merge
+  if awk '$2 == $3 {found = 1} END {exit !found}' "$BC/new.txt"; then
+    awk '$2 == $3 {print $1, $2}' "$BC/new.txt" > "$BC/new_heads.txt"
+    awk '$2 != $3' "$BC/new.txt" > "$BC/new_merges.txt" && mv "$BC/new_merges.txt" "$BC/new.txt"
+    describe_heads "$BC/new_heads.txt"
+    [ -s "$BC/new.txt" ] || return 0
+  fi
+  # rows with a merge ref: from their heads where that is provably the same answer, merge commits only for the rest
+  local rows="$BC/new.txt"
+  if head_routes_on && describe_merge_heads; then
+    rows="$BC/new_rest.txt"
+    [ -s "$rows" ] || return 0
+  fi
   # merge commits not held yet (refs are compared, not objects: asking a partial clone for a missing object fetches it)
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
-  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$BC/new.txt" > "$BC/missing.txt"
+  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] != $3' "$BC/fetched.txt" "$rows" > "$BC/missing.txt"
   if [[ $CMD == discover ]] || uses_pinned_refs; then
     fetch_batch_refs
   else
@@ -394,7 +543,7 @@ describe_pending() {
     done
   fi
   git -C "$WS" for-each-ref --format='%(refname:lstrip=3) %(objectname)' refs/oma/m/ > "$BC/fetched.txt"
-  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] == $3 {print $3}' "$BC/fetched.txt" "$BC/new.txt" > "$BC/new_m.txt"
+  awk 'FILENAME == ARGV[1] {f[$1] = $2; next} f[$1] == $3 {print $3}' "$BC/fetched.txt" "$rows" > "$BC/new_m.txt"
   [ -s "$BC/new_m.txt" ] || return 0
   git -C "$WS" log --no-walk=unsorted --stdin --format='%H %P' < "$BC/new_m.txt" > "$BC/new_parents.txt" 2>/dev/null
   awk 'NF == 3 {print $3}' "$BC/new_parents.txt" | git -C "$WS" log --no-walk=unsorted --stdin --format='%H %ct' > "$BC/new_times.txt" 2>/dev/null
@@ -428,8 +577,60 @@ PY
 
 read_open_refs() {
   git -C "$WS" ls-remote origin 'refs/pull/*/head' 'refs/pull/*/merge' > "$BC/refs.txt" 2>/dev/null || return 1
-  awk '{split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1} END {for (p in m) if (p in h) print p, h[p], m[p]}' \
-    "$BC/refs.txt" | sort -n > "$BC/open.txt"
+  # Census head routes (load_worker_routes): an open pull request with no merge ref at the routed head is listed with
+  # its head in place of the merge commit. One with a merge ref, or whose head moved, is listed as before or not at all.
+  local heads="$BC/head_routes.tsv"
+  [[ -s $heads ]] && head_routes_on || heads=/dev/null
+  awk 'FILENAME == ARGV[1] {r[$1] = $2; next}
+       {split($2, a, "/"); if (a[4] == "head") h[a[3]] = $1; else m[a[3]] = $1}
+       END {for (p in m) if (p in h) print p, h[p], m[p]
+            for (p in r) if (!(p in m) && h[p] == r[p]) print p, r[p], r[p]}' \
+    "$heads" "$BC/refs.txt" | sort -n > "$BC/open.txt"
+}
+
+# The owner's own pull requests with no merge ref: the head with its parent (depth 2), proved again here
+# (tools/batch_heads.py) before pick() can see it. meta.tsv then holds the head in the merge column, so prepare()
+# diffs the head against its parent (main's commit) and reads the file from the head, as it does from a merge commit.
+# Not proved (or not fetched in time): no submission for this job; it waits for the next census or its merge ref.
+describe_heads() {  # $1 rows "pr head"
+  local main pr head path reason t
+  fetch_heads "$1"
+  main=$(git -C "$WS" rev-parse HEAD) && head_graph "$main" || { log "heads: main's commit graph unavailable"; return 0; }
+  python3 -I "$WS/tools/batch_heads.py" describe "$WS" "$BC/graph.git" "$main" < "$1" > "$BC/heads_described.txt" || return 0
+  while IFS=$'\t' read -r pr head path reason _; do
+    t=$(git --no-lazy-fetch -C "$WS" log -1 --format=%ct "$head" 2>/dev/null) || t=0
+    if [[ $path == - ]]; then
+      printf '%s\t%s\t%s\t0\t\t0\n' "$head" "$head" "$t"
+      log "#$pr ${head:0:10}: no merge ref and not described from its head ($reason)" >&2
+    else
+      printf '%s\t%s\t%s\t1\t%s\t1\n' "$head" "$head" "$t" "$path"
+    fi
+  done < "$BC/heads_described.txt" >> "$BC/meta.tsv"
+}
+
+# Census: the open pull requests GitHub gave no merge ref, described from their heads (batch_heads.py open, then
+# describe), newest first, each head once: the answers travel to the next census in its artifact (heads.tsv).
+discover_heads() {  # $1 answered heads, $2 previous head cache, $3 head cache out, $4 routes out (pr, head, file)
+  local done="$1" previous="$2" cache="$3" routes="$4" main
+  local -a rows=()
+  python3 -I "$WS/tools/batch_heads.py" open "$BC/refs.txt" "${REPO:-${GITHUB_REPOSITORY:-}}" > "$BC/heads_open.txt" || return 1
+  # oldest first: when the time budget runs out, the earliest filings have been described (filing order, as the
+  # merge-ref path keeps it); the listing itself is newest first so it can stop at the old PRs that have merge refs
+  awk 'FILENAME == ARGV[1] {answered[$1, $2] = 1; next} !(($1, $2) in answered)' "$done" "$BC/heads_open.txt" | sort -n -k1,1 > "$BC/heads_todo.txt"
+  # main after the listing: whatever merge GitHub computes for these heads has main at least this new as first parent
+  git -C "$WS" fetch -q --no-tags --depth 1 --filter=blob:none origin +refs/heads/main:refs/oma/main 2>/dev/null &&
+    main=$(git -C "$WS" rev-parse refs/oma/main) && head_graph "$main" || return 1
+  log "heads: $(wc -l < "$BC/heads_open.txt") open pull requests without a merge ref, $(wc -l < "$BC/heads_todo.txt") unanswered"
+  # cached heads need no objects; the others in chunks (no blobs: only the owner reads the file)
+  while mapfile -t -n 400 rows && (( ${#rows[@]} )); do
+    printf '%s\n' "${rows[@]}" > "$BC/heads_chunk.txt"
+    awk 'FILENAME == ARGV[1] {c[$1] = 1; next} !($2 in c)' "$previous" "$BC/heads_chunk.txt" > "$BC/heads_fetch.txt"
+    fetch_heads "$BC/heads_fetch.txt" --filter=blob:none
+    python3 -I "$WS/tools/batch_heads.py" describe "$WS" "$BC/graph.git" "$main" "$previous" < "$BC/heads_chunk.txt" > "$BC/heads_out.txt" || continue
+    awk -F'\t' '$3 != "-" {print $1 "\t" $2 "\t" $3}' "$BC/heads_out.txt" >> "$routes"
+    awk -F'\t' '$5 != "" {print $2 "\t" $5 "\t" $3}' "$BC/heads_out.txt" >> "$cache"
+  done < "$BC/heads_todo.txt"
+  log "heads: $(wc -l < "$routes") described from their head"
 }
 
 # Make the expensive first pass once while the census reads individual runs.
@@ -438,6 +639,10 @@ read_open_refs() {
 discover() {  # $1 historical routes, $2 answered heads, $3 previous discovery, $4 output
   local historical="$1" done="$2" previous="$3" output="$4"
   read_open_refs || return 1
+  if [[ -n ${HEAD_ROUTES_OUT:-} ]] && head_routes_on; then
+    HEAD_DEADLINE=$(( $(date -u +%s) + ${HEAD_BUDGET:-300} )) discover_heads "$done" "${HEAD_CACHE:-/dev/null}" \
+      "${HEAD_CACHE_OUT:-/dev/null}" "$HEAD_ROUTES_OUT" || log "heads: not described this time"
+  fi
   python3 -I "$WS/tools/batch_routes.py" known "$historical" "$BC/known.tsv" || return 1
   python3 -I "$WS/tools/batch_routes.py" filter-exact "$previous" "$BC/previous.tsv" "$BC/open.txt" || return 1
   cat "$BC/previous.tsv" >> "$output" || return 1
@@ -668,7 +873,7 @@ reuse_early_check() {  # work dir, PR, head, merge, whether census history is pa
 
 worker() {
   declare -A LANE_ITEM=() LANE_PID=() LANE_T0=()
-  local LAST_MAIN=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
+  local LAST_MAIN=0 LAST_MAIN_ATTEMPT=0 LAST_REFS=0 EXTRA_UNTIL=0 L PICKS=0 active occupied
   local receipt_refresh_at=0 degraded=0 probes_left=0
   if [[ -e "${BATCH_CENSUS:-/mnt/oma/census}/rejection-gaps.tsv" ]]; then
     degraded=1
@@ -727,13 +932,15 @@ worker() {
       if (( occupied == LANES )) && extra_lane_ready "$NOW"; then limit=3
       else sleep 2; continue; fi
     fi
-    # main as it is now, at most every 2 minutes, only while no check is being prepared (they read it)
-    if [ $(( NOW - LAST_MAIN )) -ge 120 ]; then
+    # Space periodic attempts even when Git fails. LAST_MAIN tracks successful refreshes for extra lanes.
+    if (( NOW - LAST_MAIN >= 120 && NOW - LAST_MAIN_ATTEMPT >= 120 )); then
+      LAST_MAIN_ATTEMPT=$NOW
       refresh_worker_main || true
     fi
     # open pull requests (GitHub keeps refs/pull/<n>/merge only while a pull request is open and mergeable), at most
-    # every 15 seconds
-    if [ $(( NOW - LAST_REFS )) -ge 15 ]; then
+    # every 10 minutes: each listing is ~220k refs (~14 MB) per shard. 1 Dec: 15 s made ~70 full listings a minute,
+    # 60 s still ~64 with every shard running, while GitHub was failing and ~20 pull requests an hour were opened.
+    if [ $(( NOW - LAST_REFS )) -ge 600 ]; then
       LAST_REFS=$NOW
       if read_open_refs; then describe; fi
     fi
@@ -866,12 +1073,21 @@ once() {  # $1 PR
   python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d.pop("log",None);print(json.dumps(d))' "$BC/w0/verdict.json"
 }
 
+# One commit's single added file through the same check (tools/batch_pr.sh: each file of a [batch] pull request, as a
+# commit of main plus that file). $2 work dir, $3 PR, $4 commit. Prints the verdict without its log.
+commit_check() {
+  local W="$1" P="$2" C="$3"
+  prepare "$W" "$P" "$C" || sandbox "$W"
+  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));d.pop("log",None);print(json.dumps(d))' "$W/verdict.json"
+}
+
 case "$CMD" in
   worker) worker ;;
+  commit) commit_check "${2:?work dir}" "${3:?pull request number}" "${4:?commit}" ;;
   early) early_check "$2" "$3" ;;
   discover) discover "$2" "$3" "$4" "$5" ;;
   once) once "${2:?pull request number}" ;;
   publish) publish ;;
   stop) stop ;;
-  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>" >&2; exit 2 ;;
+  *) echo "usage: batch_check.sh worker|early <seed> <output>|publish|stop|once <pr>|commit <dir> <pr> <commit>" >&2; exit 2 ;;
 esac

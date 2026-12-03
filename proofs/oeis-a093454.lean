@@ -58,15 +58,6 @@ private theorem large_nonintegral (n : ℕ) (hn : 16 ≤ n) : ¬ n.factorial ∣
   change n/2 ≤ (block n).sup (fun x => x.factorization 2) at high
   omega
 
-/-- The exact five positive indices giving an integer quotient. -/
-theorem integral_iff (n : ℕ) (hn : 1 ≤ n) :
-    n.factorial ∣ blockLcm n ↔ n ∈ ({1,2,3,4,6} : Finset ℕ) := by
-  by_cases small : n < 16
-  · interval_cases n <;> decide
-  · have h := large_nonintegral n (by omega)
-    simp only [h, false_iff, Finset.mem_insert, Finset.mem_singleton]
-    omega
-
 end TriangularBlockLCM
 
 open OMA.S_oeis_a093454 TriangularBlockLCM

@@ -55,12 +55,9 @@ lemma term (n : ℕ) (hodd : Odd n) (hn : 3 ≤ n) (k : ℤ) :
     (n : ℤ) ^ 3 ∣ ((n : ℤ) - k) ^ n + k ^ n - (n : ℤ) ^ 2 * k ^ (n - 1) := by
   obtain ⟨t, ht⟩ := hodd
   have hch : (n.choose 2 : ℤ) = n * t := by
-    have h : n.choose 2 = n * t := by
-      rw [Nat.choose_two_right, ht]
-      have : (2 * t + 1) * (2 * t + 1 - 1) = 2 * ((2 * t + 1) * t) := by
-        rw [Nat.add_sub_cancel]; ring
-      rw [this, Nat.mul_div_cancel_left _ (by norm_num)]
-    exact_mod_cast h
+    rw [Nat.choose_two_right, ht, Nat.add_sub_cancel, mul_left_comm, Nat.mul_div_cancel_left _ two_pos]
+    push_cast; ring
+
   have h := add_pow (n : ℤ) (-k) n
   have hsplit : ∑ j ∈ range (n + 1), (n : ℤ) ^ j * (-k) ^ (n - j) * (n.choose j : ℤ)
       = (∑ i ∈ range (n - 2),
@@ -86,13 +83,7 @@ theorem main' (n : ℕ) (hn : 1 < n) (hg : Nat.gcd n (2 ^ n - 2) = 1) :
   have e2n : 2 ^ n - 2 = 2 * (2 ^ (n - 1) - 1) := by
     have : 2 ^ n = 2 * 2 ^ (n - 1) := by rw [← pow_succ']; congr 1; omega
     rw [this, Nat.mul_sub, mul_one]
-  have hodd : Odd n := by
-    by_contra h
-    rw [Nat.not_odd_iff_even] at h
-    have h2 : 2 ∣ n := h.two_dvd
-    have h3 : 2 ∣ 2 ^ n - 2 := by rw [e2n]; exact Dvd.intro _ rfl
-    have := Nat.dvd_gcd h2 h3
-    rw [hg] at this; omega
+  have hodd : Odd n := Nat.coprime_two_right.1 (Nat.Coprime.coprime_dvd_right ⟨_, e2n⟩ hg)
   have h3 : 3 ≤ n := by obtain ⟨t, ht⟩ := hodd; omega
   have hne : NeZero n := ⟨by omega⟩
   have h2c : Nat.Coprime 2 n := Nat.coprime_two_left.2 hodd
@@ -141,11 +132,7 @@ theorem main' (n : ℕ) (hn : 1 < n) (hg : Nat.gcd n (2 ^ n - 2) = 1) :
     · exact dvd_sum (fun j _ => term n hodd h3 _)
     · obtain ⟨s, hs⟩ := hS
       rw [hs]; exact ⟨s, by ring⟩
-  have hcop : IsCoprime (((n ^ 3 : ℕ) : ℤ)) ((2 : ℕ) : ℤ) :=
-    Nat.isCoprime_iff_coprime.2 (Nat.Coprime.pow_left 3 h2c.symm)
-  have h4 : ((n ^ 3 : ℕ) : ℤ) ∣ ((2 : ℕ) : ℤ) * ((∑ j ∈ range (n - 1), (j + 1) ^ n : ℕ) : ℤ) := by
-    rw [Nat.cast_pow, Nat.cast_ofNat]; exact h2T
-  exact Int.natCast_dvd_natCast.1 (hcop.dvd_of_dvd_mul_left h4)
+  exact (Nat.Coprime.pow_left 3 h2c.symm).dvd_of_dvd_mul_left (by exact_mod_cast h2T)
 
 end OMA.A267999
 

@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a228767
 
+open PowerSeries
+
 open OMA.S_oeis_a228767
 
 -- Problem: oeis-a228767
@@ -105,30 +107,30 @@ theorem term_five : term 5 = -1161 := by
   exact h
 
 theorem gf :
-    (1 - PowerSeries.X) ^ 2 * (1 - 4 * PowerSeries.X) ^ 2 *
-        PowerSeries.mk term =
-      (-PowerSeries.X * (2 - 11 * PowerSeries.X + 21 * PowerSeries.X ^ 2 - 2 * PowerSeries.X ^ 3
-        + 8 * PowerSeries.X ^ 4) : PowerSeries ℚ) := by
-  have hL : (1 - PowerSeries.X) ^ 2 * (1 - 4 * PowerSeries.X) ^ 2 *
-        PowerSeries.mk term =
-      PowerSeries.C (1 : ℚ) * (PowerSeries.X ^ 0 * PowerSeries.mk term)
-      + PowerSeries.C (-10 : ℚ) * (PowerSeries.X ^ 1 * PowerSeries.mk term)
-      + PowerSeries.C (33 : ℚ) * (PowerSeries.X ^ 2 * PowerSeries.mk term)
-      + PowerSeries.C (-40 : ℚ) * (PowerSeries.X ^ 3 * PowerSeries.mk term)
-      + PowerSeries.C (16 : ℚ) * (PowerSeries.X ^ 4 * PowerSeries.mk term) := by
+    (1 - X) ^ 2 * (1 - 4 * X) ^ 2 *
+        mk term =
+      (-X * (2 - 11 * X + 21 * X ^ 2 - 2 * X ^ 3
+        + 8 * X ^ 4) : PowerSeries ℚ) := by
+  have hL : (1 - X) ^ 2 * (1 - 4 * X) ^ 2 *
+        mk term =
+      C (1 : ℚ) * (X ^ 0 * mk term)
+      + C (-10 : ℚ) * (X ^ 1 * mk term)
+      + C (33 : ℚ) * (X ^ 2 * mk term)
+      + C (-40 : ℚ) * (X ^ 3 * mk term)
+      + C (16 : ℚ) * (X ^ 4 * mk term) := by
     simp only [map_neg, map_ofNat, map_one]
     ring
-  have hR : (-PowerSeries.X * (2 - 11 * PowerSeries.X + 21 * PowerSeries.X ^ 2
-        - 2 * PowerSeries.X ^ 3 + 8 * PowerSeries.X ^ 4) : PowerSeries ℚ) =
-      PowerSeries.C (-2 : ℚ) * PowerSeries.X ^ 1 + PowerSeries.C (11 : ℚ) * PowerSeries.X ^ 2
-      + PowerSeries.C (-21 : ℚ) * PowerSeries.X ^ 3 + PowerSeries.C (2 : ℚ) * PowerSeries.X ^ 4
-      + PowerSeries.C (-8 : ℚ) * PowerSeries.X ^ 5 := by
+  have hR : (-X * (2 - 11 * X + 21 * X ^ 2
+        - 2 * X ^ 3 + 8 * X ^ 4) : PowerSeries ℚ) =
+      C (-2 : ℚ) * X ^ 1 + C (11 : ℚ) * X ^ 2
+      + C (-21 : ℚ) * X ^ 3 + C (2 : ℚ) * X ^ 4
+      + C (-8 : ℚ) * X ^ 5 := by
     simp only [map_neg, map_ofNat]
     ring
   rw [hL, hR]
   ext n
-  simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul',
-    PowerSeries.coeff_X_pow, PowerSeries.coeff_mk]
+  simp only [map_add, coeff_C_mul, coeff_X_pow_mul',
+    coeff_X_pow, coeff_mk]
   rcases lt_or_ge n 6 with h | h
   · interval_cases n <;>
       norm_num [term_zero, term_one, term_two, term_three, term_four, term_five]

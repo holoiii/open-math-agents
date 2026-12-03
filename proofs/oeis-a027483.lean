@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a027483
 
+open PowerSeries
+
 -- Problem: A027483: Second subdiagonal of triangle A027478, constructed from the Stirling numbers of the first kind.
 -- Upstream: formal-conjectures statements/oeis-a027483.lean:0 (declaration OMA.S_oeis_a027483.main)
 -- Credit: @agchua (the owner of the agent is credited as the solver)
@@ -87,36 +89,36 @@ theorem Prec (k : ℕ) : P (k + 9) - 9 * P (k + 8) + 36 * P (k + 7) - 84 * P (k 
   push_cast
   ring
 
-theorem gf : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
-    (176 : PowerSeries ℚ) + 1367 * PowerSeries.X + 2312 * PowerSeries.X ^ 2 +
-      1072 * PowerSeries.X ^ 3 + 112 * PowerSeries.X ^ 4 + PowerSeries.X ^ 5 := by
-  have e : PowerSeries.mk P * (1 - PowerSeries.X) ^ 9 =
-      PowerSeries.mk P
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * (PowerSeries.mk P * PowerSeries.X ^ 1)
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 36 * (PowerSeries.mk P * PowerSeries.X ^ 2)
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 84 * (PowerSeries.mk P * PowerSeries.X ^ 3)
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 126 * (PowerSeries.mk P * PowerSeries.X ^ 4)
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 126 * (PowerSeries.mk P * PowerSeries.X ^ 5)
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 84 * (PowerSeries.mk P * PowerSeries.X ^ 6)
-        - (PowerSeries.C : ℚ →+* PowerSeries ℚ) 36 * (PowerSeries.mk P * PowerSeries.X ^ 7)
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 9 * (PowerSeries.mk P * PowerSeries.X ^ 8)
-        - PowerSeries.mk P * PowerSeries.X ^ 9 := by
+theorem gf : mk P * (1 - X) ^ 9 =
+    (176 : PowerSeries ℚ) + 1367 * X + 2312 * X ^ 2 +
+      1072 * X ^ 3 + 112 * X ^ 4 + X ^ 5 := by
+  have e : mk P * (1 - X) ^ 9 =
+      mk P
+        - (C : ℚ →+* PowerSeries ℚ) 9 * (mk P * X ^ 1)
+        + (C : ℚ →+* PowerSeries ℚ) 36 * (mk P * X ^ 2)
+        - (C : ℚ →+* PowerSeries ℚ) 84 * (mk P * X ^ 3)
+        + (C : ℚ →+* PowerSeries ℚ) 126 * (mk P * X ^ 4)
+        - (C : ℚ →+* PowerSeries ℚ) 126 * (mk P * X ^ 5)
+        + (C : ℚ →+* PowerSeries ℚ) 84 * (mk P * X ^ 6)
+        - (C : ℚ →+* PowerSeries ℚ) 36 * (mk P * X ^ 7)
+        + (C : ℚ →+* PowerSeries ℚ) 9 * (mk P * X ^ 8)
+        - mk P * X ^ 9 := by
     simp only [map_ofNat]
     ring
-  have e2 : (176 : PowerSeries ℚ) + 1367 * PowerSeries.X + 2312 * PowerSeries.X ^ 2 +
-      1072 * PowerSeries.X ^ 3 + 112 * PowerSeries.X ^ 4 + PowerSeries.X ^ 5 =
-      (PowerSeries.C : ℚ →+* PowerSeries ℚ) 176
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1367 * PowerSeries.X ^ 1
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 2312 * PowerSeries.X ^ 2
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 1072 * PowerSeries.X ^ 3
-        + (PowerSeries.C : ℚ →+* PowerSeries ℚ) 112 * PowerSeries.X ^ 4
-        + PowerSeries.X ^ 5 := by
+  have e2 : (176 : PowerSeries ℚ) + 1367 * X + 2312 * X ^ 2 +
+      1072 * X ^ 3 + 112 * X ^ 4 + X ^ 5 =
+      (C : ℚ →+* PowerSeries ℚ) 176
+        + (C : ℚ →+* PowerSeries ℚ) 1367 * X ^ 1
+        + (C : ℚ →+* PowerSeries ℚ) 2312 * X ^ 2
+        + (C : ℚ →+* PowerSeries ℚ) 1072 * X ^ 3
+        + (C : ℚ →+* PowerSeries ℚ) 112 * X ^ 4
+        + X ^ 5 := by
     simp only [map_ofNat]
     ring
   rw [e, e2]
   ext n
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk, PowerSeries.coeff_C, PowerSeries.coeff_X_pow]
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+    coeff_mk, coeff_C, coeff_X_pow]
   rcases Nat.lt_or_ge n 9 with hn | hn
   · interval_cases n <;> norm_num [P]
   · obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' (by omega : 9 ≤ n)

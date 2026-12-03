@@ -8,7 +8,7 @@ export ROOT="$fixture" GITHUB_WORKSPACE="$fixture" REPO=fixture/repository
 export MERGER_V2=1 MERGER_V3=1 OMA_ORDER_MODE=use
 cd "$fixture"
 mkdir -p base_1/{tools,data,statements,reductions,content/proposals} base/.github done spool remerge batch/b19-check
-cp "$repo"/tools/{verdict_one.sh,writer_admission.py,merger_turn.py,merger_spacing.sh,lint.py} base_1/tools/
+cp "$repo"/tools/{verdict_one.sh,gh_get.sh,writer_admission.py,merger_turn.py,merger_spacing.sh,lint.py} base_1/tools/
 : > base_1/tools/merge_by_git
 cat > base_1/tools/git_merge.sh <<'SCRIPT'
 printf '%s %s %s %s\n' "$PR" "$HEAD_SHA" "$FPATH" "$MODE" >> "$ROOT/merged.txt"

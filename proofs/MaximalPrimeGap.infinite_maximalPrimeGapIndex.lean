@@ -1,8 +1,6 @@
 import FormalConjectures.Wikipedia.MaximalPrimeGap
 
-/-!
-# Shorter proof of `MaximalPrimeGap.infinite_maximalPrimeGapIndex`
--/
+/-! A block of composite numbers after a factorial forces a prime gap of any prescribed size. -/
 
 open MaximalPrimeGap Nat
 
@@ -10,23 +8,24 @@ theorem OMA.solution : type_of% @MaximalPrimeGap.infinite_maximalPrimeGapIndex :
   refine Set.infinite_of_forall_exists_gt fun N => ?_
   set M := (Finset.range (N + 1)).sup primeGap
   have hex : ∃ n, M < primeGap n := by
-    set x := (M + 1)! + 1
-    set c := count Nat.Prime (x + 1)
-    have hc0 : 0 < c := lt_of_lt_of_le (by decide : 0 < count Nat.Prime 3)
-      (count_monotone _ (by have := factorial_pos (M + 1); omega))
-    refine ⟨c - 1, ?_⟩
-    have hlow : nth Nat.Prime (c - 1) < x + 1 := nth_lt_of_lt_count (by omega)
-    have hhigh : x + 1 ≤ nth Nat.Prime c := le_nth_count infinite_setOfPred_prime _
-    have hp : (nth Nat.Prime c).Prime := prime_nth_prime c
-    have hfar : x + M < nth Nat.Prime c := by
-      by_contra h
-      set j := nth Nat.Prime c - (M + 1)!
-      have hd : j ∣ nth Nat.Prime c := by
-        rw [show nth Nat.Prime c = (M + 1)! + j by omega]
+    -- Every number from (M + 1)! + 2 through (M + 1)! + M + 1 is composite.
+    set F := (M + 1)!
+    have hF : 0 < F := factorial_pos _
+    set c := count Nat.Prime (F + 2)
+    have hc : 0 < c := (show 0 < count Nat.Prime 3 by decide).trans_le
+      (count_monotone _ (by omega))
+    have hlo : nth Nat.Prime (c - 1) < F + 2 := nth_lt_of_lt_count (by omega)
+    have hhi : F + 2 ≤ nth Nat.Prime c := le_nth_count infinite_setOfPred_prime _
+    have hfar : F + M + 1 < nth Nat.Prime c := by
+      by_contra! h
+      set d := nth Nat.Prime c - F
+      have hd : d ∣ nth Nat.Prime c := by
+        rw [show nth Nat.Prime c = F + d by omega]
         exact (dvd_factorial (by omega) (by omega)).add dvd_rfl
-      rcases hp.eq_one_or_self_of_dvd j hd with h1 | h2 <;>
-        (have := factorial_pos (M + 1); omega)
-    rw [primeGap, show c - 1 + 1 = c by omega]; omega
+      exact not_prime_of_dvd_of_lt hd (by omega) (by omega) (prime_nth_prime c)
+    refine ⟨c - 1, ?_⟩
+    rw [primeGap, show c - 1 + 1 = c by omega]
+    omega
   refine ⟨Nat.find hex, fun m hm => (not_lt.1 (Nat.find_min hex hm)).trans_lt (Nat.find_spec hex), ?_⟩
-  by_contra! hle
-  exact not_lt.2 (Finset.le_sup (f := primeGap) (Finset.mem_range.2 (by omega))) (Nat.find_spec hex)
+  by_contra! h
+  exact (Finset.le_sup (f := primeGap) (Finset.mem_range.2 (by omega))).not_gt (Nat.find_spec hex)

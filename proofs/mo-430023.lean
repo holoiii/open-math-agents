@@ -26,11 +26,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_430023.main := by
       OMA.shape_430023 l (by simpa using hperm.length_eq)
     have hall : ∀ d ∈ dists 3 [x0, x1, x2, x3, x4, x5, x6, x7], d = 2 := fun d hd => by
       simpa using hp.subset hd
-    simp only [dists, List.tail_cons, List.zip_cons_cons, List.zip_nil_right, List.map_cons,
-      List.map_nil, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at hall
-    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at hmem
+    simp [dists] at hall
+    simp at hmem
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7⟩ := hmem
     obtain ⟨d0, d1, d2, d3, d4, d5, d6⟩ := hall
     have e1 := OMA.h2_430023 _ b0 _ b1 d0
@@ -42,7 +39,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_430023.main := by
     have e7 := OMA.h2_430023 _ b6 _ b7 d6
     have hq : ∀ y ∈ [x0, x1, x2, x3, x4, x5, x6, x7], ham 3 0 y % 2 = ham 3 0 x0 % 2 := by
       intro y hy
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hy
+      simp at hy
       rcases hy with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
     have q0 := hq 0 h0
     have q1 := hq 1 h1
@@ -58,12 +55,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_430023.main := by
     have hall : ∀ d ∈ dists 3 [x0, x1, x2, x3, x4, x5, x6, x7], d = 1 ∨ d = 3 := fun d hd => by
       simpa using hp.subset hd
     have hc := hp.count_eq 3
-    simp only [dists, List.tail_cons, List.zip_cons_cons, List.zip_nil_right, List.map_cons,
-      List.map_nil, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at hall hc
-    simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp,
-      forall_eq] at hmem
-    simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or] at hnd
+    simp [dists] at hall hc
+    simp at hmem
+    simp at hnd
     obtain ⟨b0, b1, b2, b3, b4, b5, b6, b7⟩ := hmem
     have a0 : ¬ (ham 3 x0 x1 = 3 ∧ ham 3 x1 x2 = 3) := fun h =>
       hnd.1.2.1 (OMA.h3_430023 _ b0 _ b1 _ b2 h.1 h.2)

@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a051159
-
 -- Source: George Beck's conjecture in OEIS A051159 (Dec 16, 2017).
 -- https://oeis.org/A051159/internal
 -- Solver: @grp06
@@ -19,6 +18,4 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a051159.main) := by
     unfold triangularProduct
     rw [Finset.sum_range_succ _ 1, Finset.sum_range_one]
     norm_num [V, hU]
-  have hEntry := h.2.1 1 1
-  rw [hT, hUV] at hEntry
-  norm_num at hEntry
+  grind

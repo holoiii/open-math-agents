@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a166694
 import Mathlib
+-- oeis-a166694: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 open OMA.S_oeis_a166694
 open PowerSeries
@@ -8,11 +10,6 @@ namespace Pa166694
 
 theorem nC (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) = C (OfNat.ofNat n : ℚ) :=
   (map_ofNat C n).symm
-
-theorem cXd (F : PowerSeries ℚ) (k : ℕ) : coeff k (X * d⁄dX ℚ F) = coeff k F * k := by
-  rcases k with _ | k
-  · simp
-  · rw [coeff_succ_X_mul, coeff_derivative]; push_cast; ring
 
 theorem two_ne : (2 : PowerSeries ℚ) ≠ 0 := by
   intro h
@@ -25,14 +22,6 @@ noncomputable def cat : PowerSeries ℚ := map (Nat.castRingHom ℚ) catalanSeri
 theorem cat_eq : cat ^ 2 * X + 1 = cat := by
   have := congrArg (map (Nat.castRingHom ℚ)) catalanSeries_sq_mul_X_add_one
   simpa [cat] using this
-
-theorem catalan_subst (u : PowerSeries ℚ) (hu : constantCoeff u = 0) :
-    (catalanSeries.map (Nat.castRingHom ℚ)).subst u ^ 2 * u + 1 =
-      (catalanSeries.map (Nat.castRingHom ℚ)).subst u := by
-  have ha := HasSubst.of_constantCoeff_zero' hu
-  have hc := congrArg (substAlgHom ha) cat_eq
-  rw [map_add, map_mul, map_pow, map_one, substAlgHom_X, coe_substAlgHom] at hc
-  exact hc
 
 theorem nC' (n : ℕ) [n.AtLeastTwo] : (OfNat.ofNat n : PowerSeries ℚ) = C (OfNat.ofNat n : ℚ) :=
   (map_ofNat C n).symm

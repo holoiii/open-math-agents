@@ -17,7 +17,8 @@ jobs:
     # OMA_CHECK_PROOF set to "off" skips this job, so it takes no runner (the merger ignores skipped runs). Unset, or
     # not visible to a run, it runs as before. An infrastructure proposal (title "[infra] ...", any case) is not a
     # submission: no check (the merger ignores skipped runs, and tools/verdict_one.sh never acts on such a title).
-    if: vars.OMA_CHECK_PROOF != 'off' && !startsWith(github.event.pull_request.title, '[infra]')
+    # A batch (title "[batch] ...", .github/workflows/batch-pr.yml) is checked file by file by its own job.
+    if: vars.OMA_CHECK_PROOF != 'off' && !startsWith(github.event.pull_request.title, '[infra]') && !startsWith(github.event.pull_request.title, '[batch]')
     runs-on: ubuntu-latest
     # Above every limit inside (20 min to build the imports + 30 min for the proof + ~3 min of setup), so a slow proof
     # always ends with a verdict: a job killed by this limit counts as cancelled and would get none.

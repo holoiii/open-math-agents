@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a269691
+-- oeis-a269691: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 OEIS A269691 (R. H. Hardin, Mar 03 2016): Number of length-5 0..n arrays with no repeated value differing from the previous repeated value by plus or minus one modulo n+1.
@@ -323,28 +325,6 @@ lemma g2_3 (n : ℕ) : g n 2 3 = -1 + 2 * (n : ℤ) + (n : ℤ) ^ 2 := by
 lemma g3_0 (n : ℕ) : g n 3 0 = -1 - (n : ℤ) + 3 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
   rw [g, if_pos (show ok 0 = true from rfl), g2_0, g2_1, g2_2, g2_3]
   ring
-lemma g3_1 (n : ℕ) : g n 3 1 = -2 * (n : ℤ) + 2 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
-  rw [g, if_neg (show ¬ (ok 1 = true) by decide), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g3_2 (n : ℕ) : g n 3 2 = -2 * (n : ℤ) + 2 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
-  rw [g, if_neg (show ¬ (ok 2 = true) by decide), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g3_3 (n : ℕ) : g n 3 3 = -1 - (n : ℤ) + 3 * (n : ℤ) ^ 2 + (n : ℤ) ^ 3 := by
-  rw [g, if_pos (show ok 3 = true from rfl), g2_0, g2_1, g2_2, g2_3]
-  ring
-lemma g4_0 (n : ℕ) : g n 4 0 = 1 - 4 * (n : ℤ) + 4 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 := by
-  rw [g, if_pos (show ok 0 = true from rfl), g3_0, g3_1, g3_2, g3_3]
-  ring
-lemma g4_1 (n : ℕ) : g n 4 1 = 1 - 2 * (n : ℤ) - 2 * (n : ℤ) ^ 2 + 3 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 := by
-  rw [g, if_neg (show ¬ (ok 1 = true) by decide), g3_0, g3_1, g3_2, g3_3]
-  ring
-lemma g4_2 (n : ℕ) : g n 4 2 = 1 - 2 * (n : ℤ) - 2 * (n : ℤ) ^ 2 + 3 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 := by
-  rw [g, if_neg (show ¬ (ok 2 = true) by decide), g3_0, g3_1, g3_2, g3_3]
-  ring
-lemma g4_3 (n : ℕ) : g n 4 3 = 1 - 4 * (n : ℤ) + 4 * (n : ℤ) ^ 3 + (n : ℤ) ^ 4 := by
-  rw [g, if_pos (show ok 3 = true from rfl), g3_0, g3_1, g3_2, g3_3]
-  ring
-
 lemma h0 (n : ℕ) : h n 0 = 1 := rfl
 lemma h1 (n : ℕ) : h n 1 = 1 + (n : ℤ) := by
   rw [h, g0_0, h0]

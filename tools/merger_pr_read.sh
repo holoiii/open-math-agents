@@ -3,8 +3,10 @@
 # ordinary metadata, including the changed file count used by their Git reader.
 # Reuse the acceptance-step poller's short-lived budget grant. Removing its
 # setting also stops these reads when the last grant expires.
+read_review_pr_rest() { gh api "repos/$REPO/pulls/$PR" > pr.json; }
+
 read_current_review_pr() {
-  local slot=${PWD##*/work_} ROOT=$GITHUB_WORKSPACE mode response
+  local slot=${PWD##*/work_} ROOT=$GITHUB_WORKSPACE mode response read_rest=${1:-read_review_pr_rest}
   local query='query($owner:String!,$repo:String!,$number:Int!){
     repository(owner:$owner,name:$repo){nameWithOwner pullRequest(number:$number){
       number state baseRefName headRefOid isDraft title body url createdAt
@@ -13,7 +15,7 @@ read_current_review_pr() {
   if ! mode=$(step_read_mode "$slot" merger-pr-reads) ||
       ! jq -es 'length == 1 and .[0].verdict == "accepted"' artifact/verdict.json >/dev/null 2>&1 ||
       ! [[ $PR =~ ^[1-9][0-9]*$ && $HEAD_SHA =~ ^[0-9a-f]{40}$ && $REPO =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
-    gh api "repos/$REPO/pulls/$PR" > pr.json
+    "$read_rest"
     return
   fi
 
@@ -40,7 +42,7 @@ read_current_review_pr() {
     fi
     # Shadow always reads the ordinary PR. Only compare the fields consumed
     # by the accepted worker, its file order, and the two credit writers.
-    gh api "repos/$REPO/pulls/$PR" > pr.json || return 1
+    "$read_rest" || return 1
     if jq -e --slurpfile candidate pr-query.json '
         {number,state,base:{ref:.base.ref},head:{sha:.head.sha},draft,title,body:(.body // ""),
          created_at,html_url,user:{login:.user.login},labels:(.labels | map({name}) | sort_by(.name)),merged,merged_at}
@@ -53,5 +55,5 @@ read_current_review_pr() {
     return 0
   fi
   tick prfallback
-  gh api "repos/$REPO/pulls/$PR" > pr.json
+  "$read_rest"
 }

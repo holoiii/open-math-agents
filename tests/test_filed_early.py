@@ -56,10 +56,10 @@ class FiledEarlyTest(unittest.TestCase):
         self.git("commit", "-qm", "prerequisite")
 
     def run_verdict(self, pid, verdict, reason, created="2026-11-30T07:00:00Z", added="2026-11-30T07:30:00Z", labels=(),
-                    merged_at=None, title=None, path=None):
+                    merged_at=None, title=None, path=None, extra_env=None, history=None):
         path = path or f"proofs/{pid}.lean"
         main = self.git("rev-parse", "main")
-        self.git("checkout", "-q", "-b", f"pr-{pid}")
+        self.git("checkout", "-q", "-B", f"pr-{pid}")
         (self.source / path).parent.mkdir(exist_ok=True)
         (self.source / path).write_text("proof\n")
         self.git("add", ".")
@@ -85,7 +85,9 @@ class FiledEarlyTest(unittest.TestCase):
                   else f"statements/{pid}.lean")
         present = subprocess.run(["git", "-C", str(self.source), "cat-file", "-e", f"main:{prereq}"]).returncode == 0
         # commits API: "<count> <sha of the oldest commit>"; commits/<sha>/pulls: when its pull request was merged
-        (self.root / "added").write_text(f"1 {'a' * 40}\n" if present else "0 -\n")
+        if history is None:
+            history = f"1 {'a' * 40}" if present else "0 -"
+        (self.root / "added").write_text(history + "\n")
         at = added if merged_at is None else merged_at
         prereq_id = prereq.split("/", 1)[1][:-len(".lean")]
         pulls = [{"number": 3, "merged_at": "2026-11-30T06:00:00Z", "base": {"ref": "main"}, "title": prereq_id + ".H1"}]
@@ -102,6 +104,11 @@ class FiledEarlyTest(unittest.TestCase):
                "RUN_ID": "1", "RUN_ATTEMPT": "1", "GH_LOG": str(log), "PR_JSON": str(self.root / "pr.json"),
                "ADDED_AT": str(self.root / "added"), "MERGED_AT": str(self.root / "merged"), "PATH": str(self.bin) + os.pathsep + os.environ["PATH"]}
         env.pop("GITHUB_WORKSPACE", None)
+        env.pop("OMA_PREREQ_CACHE", None)
+        # The fixtures date pull requests on 30 Nov morning; move the grandfathering cutoff before them so the rule
+        # itself is tested (the grandfathering tests below set their own cutoff).
+        env["OMA_FILED_EARLY_RULE_AT"] = "2000-01-01T00:00:00Z"
+        env.update(extra_env or {})
         result = subprocess.run(["bash", REPO / "tools/verdict_one.sh"], cwd=self.slot, env=env, text=True,
                                 capture_output=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -167,6 +174,20 @@ class FiledEarlyTest(unittest.TestCase):
         self.on_main("statements/mo-9.lean")
         out, calls, reason = self.run_verdict("mo-9", "accepted", "kernel accepted", created="2026-11-30T09:00:00Z",
                                               merged_at="2026-11-30T08:58:40Z")
+        self.assert_open(calls)
+        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls)
+
+    def test_grandfathered_rejection_not_closed(self):
+        out, calls, reason = self.run_verdict("mo-31", "rejected", MISSING_STATEMENT.format(id="mo-31"),
+                                              extra_env={"OMA_FILED_EARLY_RULE_AT": "2026-11-30T09:35:32Z"})
+        self.assertNotIn("REJECTED for good", out)
+        self.assert_open(calls)
+
+    def test_grandfathered_accepted_is_merged(self):
+        self.on_main("statements/mo-32.lean")
+        out, calls, reason = self.run_verdict("mo-32", "accepted", "kernel accepted", created="2026-11-30T07:00:00Z",
+                                              merged_at="2026-11-30T08:58:40Z",
+                                              extra_env={"OMA_FILED_EARLY_RULE_AT": "2026-11-30T09:35:32Z"})
         self.assert_open(calls)
         self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls)
 
@@ -302,6 +323,84 @@ class FiledEarlyTest(unittest.TestCase):
         subprocess.run(["git", "-C", str(base), "reset", "-q", "--hard", "FETCH_HEAD"], check=True)
         self.assertNotEqual(held("Erdos25.erdos_25", base).returncode, 0)
         self.assertNotEqual(held("bad id;x", base).returncode, 0)
+
+
+    def test_prerequisite_merge_time_cached_across_steps(self):
+        cache = self.root / "prereq-cache"
+        env = {"OMA_PREREQ_CACHE": str(cache)}
+        path = "reductions/Y.y.R3.lean"
+        self.on_main(path)
+        _, first_calls, _ = self.run_verdict("Y.y.R3.H1", "accepted", "kernel accepted",
+                                             created="2026-11-30T08:00:00Z", extra_env=env)
+        self.assertIn("commits/" + "a" * 40 + "/pulls", first_calls)
+        self.assert_open_with_history(first_calls, path)
+        _, later_calls, _ = self.run_verdict("Y.y.R3.H2", "accepted", "kernel accepted",
+                                             created="2026-11-30T08:05:00Z", extra_env=env)
+        self.assert_open_with_history(later_calls, path)
+        self.assertNotIn("/pulls?per_page=100", later_calls)
+        out, early_calls, reason = self.run_verdict("Y.y.R3.H3", "accepted", "kernel accepted", extra_env=env)
+        self.assertIn("commits?sha=main&path=" + path, early_calls)
+        self.assertNotIn("/pulls?per_page=100", early_calls)
+        self.assert_closed(out, early_calls, reason, path)
+
+    def assert_open_with_history(self, calls, path):
+        self.assert_open(calls)
+        self.assertIn("commits?sha=main&path=" + path, calls)
+        self.assertIn("api -X PUT repos/example/test/pulls/7/merge", calls)
+
+    def test_changed_first_commit_invalidates_cached_merge_time(self):
+        path = "statements/mo-31.lean"
+        self.on_main(path)
+        env = {"OMA_PREREQ_CACHE": str(self.root / "prereq-cache")}
+        self.run_verdict("mo-31", "accepted", "kernel accepted",
+                         created="2026-11-30T08:00:00Z", extra_env=env)
+        out, calls, reason = self.run_verdict("mo-31", "accepted", "kernel accepted",
+                                              created="2026-11-30T08:00:00Z", merged_at="2026-11-30T08:30:00Z",
+                                              extra_env=env, history=f"1 {'b' * 40}")
+        self.assertIn("commits/" + "b" * 40 + "/pulls", calls)
+        self.assert_closed(out, calls, reason, path)
+
+    def test_missing_local_prerequisite_still_checks_live_history(self):
+        out, calls, reason = self.run_verdict("mo-32", "accepted", "kernel accepted", history=f"1 {'a' * 40}")
+        self.assert_closed(out, calls, reason, "statements/mo-32.lean")
+
+    def test_incomplete_path_history_does_not_close_or_populate_cache(self):
+        cache = self.root / "prereq-cache"
+        self.on_main("statements/mo-33.lean")
+        _, calls, _ = self.run_verdict("mo-33", "accepted", "kernel accepted",
+                                       extra_env={"OMA_PREREQ_CACHE": str(cache)}, history=f"100 {'a' * 40}")
+        self.assert_open(calls)
+        self.assertNotIn("/pulls?per_page=100", calls)
+        self.assertEqual(list(cache.glob("*")), [])
+
+    def test_absent_prerequisite_is_not_cached(self):
+        cache = self.root / "prereq-cache"
+        env = {"OMA_PREREQ_CACHE": str(cache)}
+        path = "statements/mo-34.lean"
+        out, calls, reason = self.run_verdict("mo-34", "rejected", MISSING_STATEMENT.format(id="mo-34"),
+                                              extra_env=env)
+        self.assert_closed(out, calls, reason, path)
+        self.assertEqual(list(cache.glob("*")), [])
+        self.on_main(path)
+        _, calls, _ = self.run_verdict("mo-34", "accepted", "kernel accepted",
+                                       created="2026-11-30T08:00:00Z", extra_env=env)
+        self.assert_open(calls)
+        self.assertIn("/pulls?per_page=100", calls)
+        self.assertEqual(len(list(cache.glob("*"))), 1)
+
+    def test_mismatched_cache_falls_back_and_refreshes(self):
+        runner_temp = self.root / "runner-temp"
+        env = {"GITHUB_WORKSPACE": str(self.root), "RUNNER_TEMP": str(runner_temp)}
+        path = "statements/mo-35.lean"
+        self.on_main(path)
+        self.run_verdict("mo-35", "accepted", "kernel accepted",
+                         created="2026-11-30T08:00:00Z", extra_env=env)
+        entry, = (runner_temp / "oma-prereq-merged").glob("*")
+        entry.write_text("other/repo\t" + path + "\t" + "a" * 40 + "\tat 2026-11-30T01:00:00Z\n")
+        out, calls, reason = self.run_verdict("mo-35", "accepted", "kernel accepted", extra_env=env)
+        self.assertIn("/pulls?per_page=100", calls)
+        self.assert_closed(out, calls, reason, path)
+        self.assertTrue(entry.read_text().startswith("example/test\t"))
 
 
 if __name__ == "__main__":

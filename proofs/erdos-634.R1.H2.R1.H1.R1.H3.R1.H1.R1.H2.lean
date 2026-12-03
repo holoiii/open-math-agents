@@ -1,17 +1,4 @@
 import OMAReductions.R_erdos_634_R1_H2_R1_H1_R1_H3_R1_H1_R1
-import Mathlib.Topology.MetricSpace.Congruence
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.LinearMap
-import Mathlib.Analysis.Normed.Affine.Isometry
-import Mathlib.Analysis.Normed.Affine.AddTorsorBases
-import Mathlib.Analysis.Normed.Affine.Simplex
-import Mathlib.Geometry.Euclidean.Angle.Unoriented.Affine
-import Mathlib.Analysis.Convex.Combination
-import Mathlib.Data.Nat.Prime.Defs
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.LinearCombination
 
 namespace OMA.E634Transfer
 
@@ -31,17 +18,9 @@ lemma basis_inner_preserved {ι : Type*} [Fintype ι]
     ∀ x y, ⟪f x, f y⟫ = ⟪x, y⟫ := by
   classical
   intro x y
-  calc
-    ⟪f x, f y⟫ =
-        ⟪f (∑ i, b.repr x i • b i), f (∑ j, b.repr y j • b j)⟫ := by
-          rw [b.sum_repr, b.sum_repr]
-    _ = ∑ j, ∑ i, b.repr y j * b.repr x i * ⟪f (b i), f (b j)⟫ := by
-          simp only [map_sum, map_smul, sum_inner, inner_sum,
-            real_inner_smul_left, real_inner_smul_right, mul_assoc]
-    _ = ∑ j, ∑ i, b.repr y j * b.repr x i * ⟪b i, b j⟫ := by simp_rw [h]
-    _ = ⟪∑ i, b.repr x i • b i, ∑ j, b.repr y j • b j⟫ := by
-          simp only [sum_inner, inner_sum, real_inner_smul_left, real_inner_smul_right, mul_assoc]
-    _ = ⟪x, y⟫ := by rw [b.sum_repr, b.sum_repr]
+  rw [← b.sum_repr x, ← b.sum_repr y]
+  simp only [map_sum, map_smul, sum_inner, inner_sum, real_inner_smul_left,
+    real_inner_smul_right, mul_assoc, h]
 
 lemma congruent_isometry
     (S M : Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 2)))
@@ -60,8 +39,7 @@ lemma congruent_isometry
     simp only [b, c, AffineBasis.basisOf_apply, bs, bm, triangleBasis]
     change ⟪M.points i -ᵥ M.points 0, M.points j -ᵥ M.points 0⟫ =
       ⟪S.points i -ᵥ S.points 0, S.points j -ᵥ S.points 0⟫
-    rw [real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two,
-      real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two]
+    simp only [real_inner_eq_norm_mul_self_add_norm_mul_self_sub_norm_sub_mul_self_div_two]
     simp only [vsub_sub_vsub_cancel_right, ← dist_eq_norm_vsub (EuclideanSpace ℝ (Fin 2))]
     rw [hc.dist_eq i 0, hc.dist_eq j 0, hc.dist_eq i j]
   let L := f.isometryOfInner (basis_inner_preserved b f hgram)
@@ -92,11 +70,8 @@ lemma interior_closed_subset
   refine ⟨fun i => b.coord i x, hs, ?_, ?_⟩
   · intro i
     refine ⟨hx' i, ?_⟩
-    have h0 := hx' 0
-    have h1 := hx' 1
-    have h2 := hx' 2
     rw [Fin.sum_univ_three] at hs
-    fin_cases i <;> dsimp <;> linarith
+    fin_cases i <;> dsimp <;> linarith [hx' 0, hx' 1, hx' 2]
   · exact b.affineCombination_coord_eq_self x
 
 lemma commensurable_third {a b c : ℝ}

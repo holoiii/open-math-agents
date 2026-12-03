@@ -1,4 +1,6 @@
 import OMAReductions.R_OeisA100800_conjecture_R1
+-- OeisA100800.conjecture.R1.H1: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 -- Derived from the merged proof of OeisA100800.conjecture.
 -- The helper declarations below are copied from that proof; the step is the
 -- case of its main result for starts at least ten with the stated divisibility by three.
@@ -98,29 +100,7 @@ inductive HitsEnd (b h : ℕ) : ℕ → Prop
   | endpt : HitsEnd b h (10^b)
   | from_step (r : ℕ) (hr : r < 10^b) (later : HitsEnd b h (r + h + sumDigits r)) : HitsEnd b h r
 
-theorem lift_end {b p r : ℕ} (h : HitsEnd b (sumDigits p) r) :
-    ∃ i, f^[i] (r+10^b*p) = 10^b+10^b*p := by
-  induction h with
-  | endpt => exact ⟨0,rfl⟩
-  | from_step r hr h ih =>
-    obtain ⟨i,hi⟩ := ih
-    refine ⟨i+1,?_⟩
-    rw [iterate_succ_apply, f, sum_block _ _ _ hr]
-    convert hi using 2; ring
 
-theorem catching_block {n p b E : ℕ} (hn : 0 < n) (hA : n < 10^b*p)
-    (hd : n ∣ 10^b+10^b*p) (hE : ∀ x < 10^b*p, sumDigits x ≤ E)
-    (catchAll : ∀ r ≤ E, (sumDigits p + r).gcd 9 = n.gcd 9 → HitsEnd b (sumDigits p) r) : a n ≠ 0 := by
-  obtain ⟨j,r,he,hr⟩ := first_slice hn hA hE
-  have h9 : 10^b ≡ 1 [MOD 9] := by simpa using (show 10 ≡ 1 [MOD 9] by decide).pow b
-  have hm : r + 10^b*p ≡ sumDigits p + r [MOD 9] := by
-    simpa [add_comm,sumDigits] using ((h9.mul (Nat.modEq_nine_digits_sum p)).add_left r)
-  have hg := (hm.symm.trans ((he ▸ iter_mod9 n (j+1)) : r+10^b*p ≡ 2^(j+1)*n [MOD 9])).gcd_eq
-  rw [Nat.Coprime.gcd_mul_left_cancel _ ((show Nat.Coprime 2 9 by decide).pow_left _)] at hg
-  obtain ⟨i,hi⟩ := lift_end (catchAll r hr hg)
-  apply (positive_return hn.ne').mpr
-  refine ⟨i+j,?_⟩
-  rwa [Nat.add_assoc, iterate_add_apply, he, hi]
 end OeisA100800
 
 namespace OeisA100800
@@ -200,94 +180,17 @@ theorem Flow.exact_end {b h r y : ℕ} (a : Flow (10^b) h r y) (hy : HitsEnd b h
   | stay => exact hy
   | step r hr _ ih => exact .from_step r hr (ih hy)
 
-theorem of_over_zero {b h r : ℕ} (hh : 0<h) (hz : overshoot b h r = 0) : HitsEnd b h r := by
-  have H := over_correct b h r hh
-  rw [hz,zero_add] at H
-  exact H.exact_end .endpt
 end OeisA100800
 
 namespace OeisA100800
 
-def catchesB (b h g E : ℕ) := (List.range (E+1)).all fun r => ((h+r).gcd 9 != g) || (overshoot b h r == 0)
 
-theorem weight_transfer {n q K h b E : ℕ} (hn : 0 < n) (hq : 0 < q) (hsize : n*q ≤ 10^K)
-    (hroom : 9*K < h) (hcon : n*q ≡ h+1 [MOD 9]) (hE : h+9*(b+K) ≤ E)
-    (hc : catchesB b h (n.gcd 9) E = true) : a n ≠ 0 := by
-  let z := n*q-1
-  have hz : z+1=n*q := Nat.sub_add_cancel (Nat.mul_pos hn hq)
-  have hzK : z < 10^K := by omega
-  have hsd : sumDigits z ≤ 9*K := (dsum_correct K z hzK) ▸ dsum_upper K z
-  have hs9 := (Nat.modEq_nine_digits_sum z).symm.add_right 1
-  rw [hz] at hs9
-  have hsh : sumDigits z ≡ h [MOD 9] := Nat.ModEq.add_right_cancel' 1 (hs9.trans hcon)
-  obtain ⟨t,ht⟩ := (Nat.modEq_iff_exists_eq_add (by omega : sumDigits z ≤ h)).mp hsh
-  let p := nines z t
-  have hps : sumDigits p = h := (nines_sum z t).trans ht.symm
-  have hp : p+1 = 10^t*(n*q) := by simpa only [p, hz] using nines_succ z t
-  have ht1 : 1 ≤ t := by omega
-  have ht10 : 10 ≤ 10^t := (show 10^1 ≤ 10^t from Nat.pow_le_pow_right (by decide) ht1)
-  have hnq : n ≤ n*q := Nat.le_mul_of_pos_right _ hq
-  have hnp : n < p := by have := Nat.mul_le_mul ht10 hnq; nlinarith
-  have hb1 : 0 < 10^b := by positivity
-  apply catching_block (p:=p) (b:=b) (E:=E) hn (hnp.trans_le (Nat.le_mul_of_pos_left _ hb1))
-  · rw [show 10^b+10^b*p = 10^b*(p+1) by ring, hp]
-    exact dvd_mul_of_dvd_right (dvd_mul_of_dvd_right (dvd_mul_right _ _) _) _
-  · intro x hx
-    have bound : x < 10^(b+t+K) := calc
-      x < 10^b*p := hx
-      _ ≤ 10^b*(p+1) := Nat.mul_le_mul_left _ (by omega)
-      _ = 10^b*(10^t*(n*q)) := by rw [hp]
-      _ ≤ 10^b*(10^t*10^K) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hsize)
-      _ = 10^(b+t+K) := by rw [pow_add, pow_add, Nat.mul_assoc]
-    have H := dsum_upper (b+t+K) x
-    rw [dsum_correct _ _ bound] at H
-    omega
-  · intro r hr hg
-    rw [hps] at hg ⊢
-    have H := List.all_eq_true.mp hc r (List.mem_range.mpr (by omega))
-    simp only [hg, bne_self_eq_false, Bool.false_or, beq_iff_eq] at H
-    exact of_over_zero (by omega) H
 end OeisA100800
 
 namespace OeisA100800
 open Function
 
-theorem first_guard {n A E : ℕ} (hn : 0<n) (hnA : n<A) (guard : ∀ x < A, f x ≤ A+E) :
-    ∃ j r, f^[j+1] n = r + A ∧ r ≤ E := by
-  have grow (j : ℕ) : n+j ≤ f^[j] n := by
-    induction j with
-    | zero => simp
-    | succ j ih =>
-      rw [iterate_succ_apply', f]
-      have hp := sum_pos (Nat.ne_of_gt (hn.trans_le (iter_ge_seed n j)))
-      omega
-  have hex : ∃ j, A ≤ f^[j] n := ⟨A, by have := grow A; omega⟩
-  have hhit := Nat.find_spec hex
-  cases hi : Nat.find hex with
-  | zero => simp [hi] at hhit; omega
-  | succ j =>
-    have hpre : f^[j] n < A := lt_of_not_ge (Nat.find_min hex (by omega : j < Nat.find hex))
-    rw [hi] at hhit
-    refine ⟨j, f^[j+1] n - A, (Nat.sub_add_cancel hhit).symm, ?_⟩
-    rw [iterate_succ_apply']; have := guard _ hpre; omega
 
-theorem guard_capture {n p b E h : ℕ} (hn : 0<n) (hA : n<10^b*p) (hp : sumDigits p = h) (hh : 0<h)
-    (hd : n ∣ 10^b+10^b*p) (guard : ∀ x < 10^b*p, f x ≤ 10^b*p + E)
-    (cap : catchesB b h (n.gcd 9) E = true) : a n ≠ 0 := by
-  obtain ⟨j,r,he,hr⟩ := first_guard hn hA guard
-  have h9 : 10^b ≡ 1 [MOD 9] := by simpa using (show 10 ≡ 1 [MOD 9] by decide).pow b
-  have hm : r + 10^b*p ≡ h + r [MOD 9] := by
-    rw [← hp]
-    simpa [add_comm,sumDigits] using ((h9.mul (Nat.modEq_nine_digits_sum p)).add_left r)
-  have hg := (hm.symm.trans ((he ▸ iter_mod9 n (j+1)) : r+10^b*p ≡ 2^(j+1)*n [MOD 9])).gcd_eq
-  rw [Nat.Coprime.gcd_mul_left_cancel _ ((show Nat.Coprime 2 9 by decide).pow_left _)] at hg
-  have H := List.all_eq_true.mp cap r (List.mem_range.mpr (by omega))
-  simp only [hg, bne_self_eq_false, Bool.false_or, beq_iff_eq] at H
-  have HH : HitsEnd b (sumDigits p) r := hp ▸ of_over_zero hh H
-  obtain ⟨i,hi⟩ := lift_end HH
-  apply (positive_return hn.ne').mpr
-  refine ⟨i+j,?_⟩
-  rwa [Nat.add_assoc, iterate_add_apply, he, hi]
 end OeisA100800
 
 namespace OeisA100800
@@ -303,20 +206,6 @@ theorem Flow.activate {b p r y : ℕ} (H : Flow (10^b) (sumDigits p) r y) :
     rw [iterate_succ_apply,f,sum_block _ _ _ hr]
     convert hi using 2; ring
 
-theorem common_landmark {n p b E h y : ℕ} (hn : 0<n) (hnA : n<10^b*p) (hp : sumDigits p=h)
-    (hd : n ∣ y+10^b*p) (hg : ∀ x < 10^b*p, f x ≤ 10^b*p+E)
-    (trace : ∀ r ≤ E, (h+r).gcd 9 = n.gcd 9 → Flow (10^b) h r y) : a n ≠ 0 := by
-  obtain ⟨j,r,he,hr⟩ := first_guard hn hnA hg
-  have h9 : 10^b ≡ 1 [MOD 9] := by simpa using (show 10 ≡ 1 [MOD 9] by decide).pow b
-  have hm : r+10^b*p ≡ h+r [MOD 9] := by
-    rw [←hp]; simpa [add_comm,sumDigits] using ((h9.mul (Nat.modEq_nine_digits_sum p)).add_left r)
-  have he9 := (hm.symm.trans ((he ▸ iter_mod9 n (j+1)) : r+10^b*p ≡ 2^(j+1)*n [MOD 9])).gcd_eq
-  rw [Nat.Coprime.gcd_mul_left_cancel _ ((show Nat.Coprime 2 9 by decide).pow_left _)] at he9
-  have H : Flow (10^b) (sumDigits p) r y := hp ▸ trace r hr he9
-  obtain ⟨i,hi⟩ := H.activate
-  apply (positive_return hn.ne').mpr
-  refine ⟨i+j,?_⟩
-  rwa [Nat.add_assoc, iterate_add_apply, he, hi]
 end OeisA100800
 
 namespace OeisA100800.Carry

@@ -6,10 +6,4 @@ import OMAReductions.R_Green4_large_green_4_R2
 
 theorem OMA.solution : OMA.R_Green4_large_green_4_R2.H1 := by
   intro n x I a ha b hb hab
-  have ha' : a.val x ∈ I ∧ Disjoint (I.image a) I := ha
-  have hb' : b.val x ∈ I ∧ Disjoint (I.image b) I := hb
-  have hab' : (a * b).val x ∈ I ∧ Disjoint (I.image (a * b)) I := hab
-  have h1 : a.val (b.val x) ∈ I.image a := Set.mem_image_of_mem _ hb'.1
-  have h2 : a.val (b.val x) ∈ I := hab'.1
-  exact Set.disjoint_left.mp ha'.2 h1 h2
--- (check re-run after the reduction merged)
+  exact Set.disjoint_left.mp ha.2 (Set.mem_image_of_mem _ hb.1) hab.1

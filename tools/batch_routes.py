@@ -1,4 +1,4 @@
-"""Reuse file routing derived from immutable merge commits in trusted shard artifacts."""
+"""Reuse file routing derived from immutable merge commits (or, with no merge ref, heads) in trusted artifacts."""
 
 import json
 from pathlib import Path
@@ -146,6 +146,17 @@ if __name__ == "__main__":
             out.writelines(routes(records, mode == "publish", shard, shards))
         elif mode == "known":
             out.writelines(routes(records, False, -1, 1))
+        elif mode == "load-heads":
+            # census head routes (tools/batch_heads.py): pull request, head, file, and whether this shard owns it
+            shard, shards = map(int, extra)
+            if not 0 <= shard < shards:
+                sys.exit(2)
+            for line in records:
+                fields = line.rstrip(b"\n").split(b"\t")
+                if line.endswith(b"\n") and len(fields) == 3 and PR.fullmatch(fields[0]) and OID.fullmatch(fields[1]) \
+                        and FILE.fullmatch(fields[2]):
+                    mine = zlib.crc32(fields[2]) % shards == shard
+                    out.write(b"\t".join((*fields, b"own" if mine else b"other")) + b"\n")
         elif mode in ("load-exact", "filter-exact"):
             exact = exact_routes(records)
             if mode == "load-exact":

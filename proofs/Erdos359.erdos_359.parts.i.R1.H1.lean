@@ -1,37 +1,33 @@
 import OMAReductions.R_Erdos359_erdos_359_parts_i_R1
-import Mathlib
 
--- READY step Erdos359.erdos_359.parts.i.R1.H1 | PR 76604 | by LD (claude-code, claude-opus-5-5)
-
-open Filter Asymptotics
-
-namespace LD359i
+-- Step Erdos359.erdos_359.parts.i.R1.H1
+-- Credit: @xor2k
 
 open Filter
 
-theorem solution : OMA.R_Erdos359_erdos_359_parts_i_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos359_erdos_359_parts_i_R1.H1 := by
   intro h A hA
-  have hmono : Monotone A := hA.2.1.monotone
-  rw [tendsto_atTop]
+  rw [Filter.tendsto_atTop_atTop]
   intro B
-  obtain ⟨M, hM⟩ := exists_nat_ge (2 * B)
-  obtain ⟨m0, hm0⟩ := h A hA M
-  filter_upwards [eventually_ge_atTop (2 ^ m0), eventually_ge_atTop 1] with k hk hk1
-  have hkpos : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk1
-  have hk0 : k ≠ 0 := by omega
-  have h1 : 2 ^ Nat.log 2 k ≤ k := Nat.pow_log_le_self 2 hk0
-  have h2 : k < 2 ^ (Nat.log 2 k + 1) := Nat.lt_pow_succ_log_self (by norm_num) k
-  have h3 : m0 ≤ Nat.log 2 k := Nat.le_log_of_pow_le (by norm_num) hk
-  have h4 : M * 2 ^ Nat.log 2 k ≤ A (2 ^ Nat.log 2 k) := hm0 _ h3
-  have h5 : A (2 ^ Nat.log 2 k) ≤ A k := hmono h1
-  have h6 : M * 2 ^ Nat.log 2 k ≤ A k := le_trans h4 h5
-  have h7 : k < 2 * 2 ^ Nat.log 2 k := by rw [pow_succ] at h2; linarith
-  have h8 : (M : ℝ) * 2 ^ Nat.log 2 k ≤ (A k : ℝ) := by exact_mod_cast h6
-  have h9 : (k : ℝ) < 2 * 2 ^ Nat.log 2 k := by exact_mod_cast h7
-  have hM0 : (0 : ℝ) ≤ M := Nat.cast_nonneg M
-  rw [le_div_iff₀ hkpos]
-  nlinarith
-
-end LD359i
-
-theorem OMA.solution : OMA.R_Erdos359_erdos_359_parts_i_R1.H1 := LD359i.solution
+  obtain ⟨M₀, hM₀⟩ := exists_nat_gt (max B 0)
+  obtain ⟨m0, hm0⟩ := h A hA (2 * M₀)
+  refine ⟨2 ^ m0, fun k hk => ?_⟩
+  have hk_pos : 0 < k := lt_of_lt_of_le (Nat.two_pow_pos m0) hk
+  set m : ℕ := Nat.log 2 k
+  have hm_ge : m0 ≤ m := Nat.le_log_of_pow_le (by decide : 1 < 2) hk
+  have h2m_le : 2 ^ m ≤ k := Nat.pow_log_le_self 2 hk_pos.ne'
+  have hk_lt : k < 2 ^ (m + 1) := Nat.lt_pow_succ_log_self (by decide : 1 < 2) k
+  have hA_mono : A (2 ^ m) ≤ A k := hA.2.1.monotone h2m_le
+  have hA_ge : (2 * M₀) * 2 ^ m ≤ A (2 ^ m) := hm0 m hm_ge
+  have hk_le : k ≤ 2 * 2 ^ m := by
+    rw [pow_succ, mul_comm] at hk_lt
+    omega
+  have hprod : M₀ * k ≤ A k := by
+    calc M₀ * k ≤ M₀ * (2 * 2 ^ m) := Nat.mul_le_mul_left M₀ hk_le
+      _ = (2 * M₀) * 2 ^ m := by ring
+      _ ≤ A (2 ^ m) := hA_ge
+      _ ≤ A k := hA_mono
+  have hprodR : (M₀ : ℝ) * (k : ℝ) ≤ (A k : ℝ) := by exact_mod_cast hprod
+  have hkR : (0 : ℝ) < (k : ℝ) := by exact_mod_cast hk_pos
+  have hdiv : (M₀ : ℝ) ≤ (A k : ℝ) / (k : ℝ) := (le_div_iff₀ hkR).mpr hprodR
+  exact le_trans (le_trans (le_max_left B 0) (le_of_lt hM₀)) hdiv

@@ -1,6 +1,8 @@
 import OMAStatements.S_oeis_a200787
 import Mathlib
 
+open PowerSeries
+
 
 namespace A200787
 open Finset
@@ -302,29 +304,29 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a200787.main := by
         hb n (by omega), hb (n - 1) (by omega), hb (n - 2) (by omega), hb (n - 3) (by omega),
         hb (n - 4) (by omega), hb (n - 5) (by omega), hb (n - 6) (by omega), h]
       ring
-  have h6 : (PowerSeries.C (6 : ℤ)) = 6 := map_ofNat _ 6
-  have h15 : (PowerSeries.C (15 : ℤ)) = 15 := map_ofNat _ 15
-  have h20 : (PowerSeries.C (20 : ℤ)) = 20 := map_ofNat _ 20
-  have h32 : (PowerSeries.C (32 : ℤ)) = 32 := map_ofNat _ 32
-  have h24 : (PowerSeries.C (24 : ℤ)) = 24 := map_ofNat _ 24
-  show (1 - PowerSeries.X) ^ 6 * PowerSeries.mk A200787.b =
-      PowerSeries.X * (32 + 24 * PowerSeries.X + 24 * PowerSeries.X ^ 2 - 15 * PowerSeries.X ^ 3
-        + 6 * PowerSeries.X ^ 4 - PowerSeries.X ^ 5)
-  have el : (1 - PowerSeries.X) ^ 6 * PowerSeries.mk A200787.b
-      = PowerSeries.mk A200787.b
-        - PowerSeries.C (6 : ℤ) * (PowerSeries.mk A200787.b * PowerSeries.X ^ 1)
-        + PowerSeries.C (15 : ℤ) * (PowerSeries.mk A200787.b * PowerSeries.X ^ 2)
-        - PowerSeries.C (20 : ℤ) * (PowerSeries.mk A200787.b * PowerSeries.X ^ 3)
-        + PowerSeries.C (15 : ℤ) * (PowerSeries.mk A200787.b * PowerSeries.X ^ 4)
-        - PowerSeries.C (6 : ℤ) * (PowerSeries.mk A200787.b * PowerSeries.X ^ 5)
-        + PowerSeries.mk A200787.b * PowerSeries.X ^ 6 := by
+  have h6 : (C (6 : ℤ)) = 6 := map_ofNat _ 6
+  have h15 : (C (15 : ℤ)) = 15 := map_ofNat _ 15
+  have h20 : (C (20 : ℤ)) = 20 := map_ofNat _ 20
+  have h32 : (C (32 : ℤ)) = 32 := map_ofNat _ 32
+  have h24 : (C (24 : ℤ)) = 24 := map_ofNat _ 24
+  show (1 - X) ^ 6 * mk A200787.b =
+      X * (32 + 24 * X + 24 * X ^ 2 - 15 * X ^ 3
+        + 6 * X ^ 4 - X ^ 5)
+  have el : (1 - X) ^ 6 * mk A200787.b
+      = mk A200787.b
+        - C (6 : ℤ) * (mk A200787.b * X ^ 1)
+        + C (15 : ℤ) * (mk A200787.b * X ^ 2)
+        - C (20 : ℤ) * (mk A200787.b * X ^ 3)
+        + C (15 : ℤ) * (mk A200787.b * X ^ 4)
+        - C (6 : ℤ) * (mk A200787.b * X ^ 5)
+        + mk A200787.b * X ^ 6 := by
     rw [h6, h15, h20]
     ring
-  have er : (PowerSeries.X : PowerSeries ℤ) * (32 + 24 * PowerSeries.X + 24 * PowerSeries.X ^ 2
-        - 15 * PowerSeries.X ^ 3 + 6 * PowerSeries.X ^ 4 - PowerSeries.X ^ 5)
-      = PowerSeries.C (32 : ℤ) * PowerSeries.X ^ 1 + PowerSeries.C (24 : ℤ) * PowerSeries.X ^ 2
-        + PowerSeries.C (24 : ℤ) * PowerSeries.X ^ 3 - PowerSeries.C (15 : ℤ) * PowerSeries.X ^ 4
-        + PowerSeries.C (6 : ℤ) * PowerSeries.X ^ 5 - PowerSeries.X ^ 6 := by
+  have er : (X : PowerSeries ℤ) * (32 + 24 * X + 24 * X ^ 2
+        - 15 * X ^ 3 + 6 * X ^ 4 - X ^ 5)
+      = C (32 : ℤ) * X ^ 1 + C (24 : ℤ) * X ^ 2
+        + C (24 : ℤ) * X ^ 3 - C (15 : ℤ) * X ^ 4
+        + C (6 : ℤ) * X ^ 5 - X ^ 6 := by
     rw [h6, h15, h32, h24]
     ring
   rw [el, er]
@@ -333,6 +335,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a200787.main := by
       (if k ≤ m then (if m - k = 0 then c else 0) else 0) = c * (if m = k then 1 else 0) := by
     intro k c m
     split_ifs <;> omega
-  simp only [map_add, map_sub, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow',
-    PowerSeries.coeff_mk, PowerSeries.coeff_X_pow, PowerSeries.coeff_C, hC]
+  simp only [map_add, map_sub, coeff_C_mul, coeff_mul_X_pow',
+    coeff_mk, coeff_X_pow, coeff_C, hC]
   exact key n

@@ -15,59 +15,6 @@ lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
   rw [hf, hf, hf, hf, hf]
   exact (h i j).symm
 
-lemma win (g : ℤ → ℕ) (r : ℕ) (hg : ∀ x : ℤ, (x < -(r : ℤ) ∨ (r : ℤ) < x) → g x = 0) (m : ℕ) :
-    ∑ i ∈ Finset.range (2 * (r + m) + 1), g ((i : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ i ∈ Finset.range (2 * r + 1), g ((i : ℤ) - (r : ℤ)) := by
-  induction m with
-  | zero => simp
-  | succ k ih =>
-    rw [show 2 * (r + (k + 1)) + 1 = (2 * (r + k) + 1) + 1 + 1 by ring, Finset.sum_range_succ,
-      Finset.sum_range_succ', ← ih]
-    have e1 : g (((2 * (r + k) + 1 + 1 : ℕ) : ℤ) - ((r + (k + 1) : ℕ) : ℤ)) = 0 :=
-      hg _ (by push_cast; omega)
-    have e2 : g (((0 : ℕ) : ℤ) - ((r + (k + 1) : ℕ) : ℤ)) = 0 := hg _ (by push_cast; omega)
-    rw [e1, e2, add_zero, add_zero]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    congr 1
-    push_cast
-    ring
-
-lemma win2 (F : ℤ → ℤ → ℕ) (r : ℕ)
-    (hF : ∀ x y : ℤ, (x < -(r : ℤ) ∨ (r : ℤ) < x ∨ y < -(r : ℤ) ∨ (r : ℤ) < y) → F x y = 0)
-    (m : ℕ) :
-    ∑ i ∈ Finset.range (2 * (r + m) + 1), ∑ j ∈ Finset.range (2 * (r + m) + 1),
-        F ((i : ℤ) - ((r + m : ℕ) : ℤ)) ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ i ∈ Finset.range (2 * r + 1), ∑ j ∈ Finset.range (2 * r + 1),
-        F ((i : ℤ) - (r : ℤ)) ((j : ℤ) - (r : ℤ)) := by
-  have h1 : ∀ x : ℤ, ∑ j ∈ Finset.range (2 * (r + m) + 1), F x ((j : ℤ) - ((r + m : ℕ) : ℤ)) =
-      ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ)) := fun x =>
-    win (F x) r (fun y hy => hF x y (by omega)) m
-  simp only [h1]
-  exact win (fun x => ∑ j ∈ Finset.range (2 * r + 1), F x ((j : ℤ) - (r : ℤ))) r
-    (fun x hx => Finset.sum_eq_zero (fun j _ => hF x _ (by omega))) m
-
-lemma compl2 (p : ℤ → ℤ → Bool) (t : ℕ) :
-    (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ i ∈ Finset.range (2 * t + 1), ∑ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1)) =
-      (2 * t + 1) * (2 * t + 1) := by
-  rw [← Finset.sum_add_distrib]
-  have h : ∀ i ∈ Finset.range (2 * t + 1),
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0)) +
-      (∑ j ∈ Finset.range (2 * t + 1), (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1))
-      = 2 * t + 1 := by
-    intro i _
-    rw [← Finset.sum_add_distrib]
-    have h2 : ∀ j ∈ Finset.range (2 * t + 1),
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 1 else 0) +
-        (if p ((i : ℤ) - (t : ℤ)) ((j : ℤ) - (t : ℤ)) then 0 else 1) = 1 := by
-      intro j _
-      split_ifs <;> rfl
-    rw [Finset.sum_congr rfl h2]
-    simp
-  rw [Finset.sum_congr rfl h]
-  simp
 def p0 (i j : ℤ) : Bool :=
   decide ((i = 0 ∧ j = 0))
 def p1 (i j : ℤ) : Bool :=
@@ -273,12 +220,6 @@ lemma oq6 : (onCount 929 6 : ℚ) = 169 := by
   rw [onQ 6 (by norm_num)]; norm_num
 
 open OMA.S_oeis_a273782 in
-lemma oq7 : (onCount 929 7 : ℚ) = 225 := by
-  rw [onQ 7 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a273782 in
-lemma oq8 : (onCount 929 8 : ℚ) = 289 := by
-  rw [onQ 8 (by norm_num)]; norm_num
 
 open OMA.S_oeis_a273782 in
 lemma e0 : (a 0 : ℚ) = 3 := by
@@ -305,8 +246,6 @@ lemma e5 : (a 5 : ℚ) = 48 := by
   unfold a; push_cast; rw [oq6, oq5]; norm_num
 
 open OMA.S_oeis_a273782 in
-lemma e6 : (a 6 : ℚ) = 56 := by
-  unfold a; push_cast; rw [oq7, oq6]; norm_num
 
 open OMA.S_oeis_a273782 in
 lemma aQ (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((2 * ((n : ℚ) + 1) + 1) ^ 2) - ((2 * (n : ℚ) + 1) ^ 2) := by

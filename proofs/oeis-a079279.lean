@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a079279
-import Mathlib
 
+-- Verify the witness sequence through index 97 by a single bounded strong induction; each row certifies the first admissible successor.
 open OMA.S_oeis_a079279 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a079279.main) := by
   intro h
@@ -16,103 +16,26 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a079279.main) := by
       rintro m ⟨hm, hg⟩
       by_contra hlt
       exact h3 (m - z - 1) (by omega) (by rwa [show z + 1 + (m - z - 1) = m by omega])
-  have h1 : a 1 = 1 := rfl
-  have h2 : a 2 = 2 := rfl
-  have h3 : a 3 = 3 := rfl
-  have h4 : a 4 = 4 := H 0 0 h1 h2 h3 (by decide)
-  have h5 : a 5 = 8 := H 1 3 h2 h3 h4 (by decide)
-  have h6 : a 6 = 9 := H 2 0 h3 h4 h5 (by decide)
-  have h7 : a 7 = 10 := H 3 0 h4 h5 h6 (by decide)
-  have h8 : a 8 = 14 := H 4 3 h5 h6 h7 (by decide)
-  have h9 : a 9 = 15 := H 5 0 h6 h7 h8 (by decide)
-  have h10 : a 10 = 16 := H 6 0 h7 h8 h9 (by decide)
-  have h11 : a 11 = 21 := H 7 4 h8 h9 h10 (by decide)
-  have h12 : a 12 = 22 := H 8 0 h9 h10 h11 (by decide)
-  have h13 : a 13 = 26 := H 9 3 h10 h11 h12 (by decide)
-  have h14 : a 14 = 27 := H 10 0 h11 h12 h13 (by decide)
-  have h15 : a 15 = 28 := H 11 0 h12 h13 h14 (by decide)
-  have h16 : a 16 = 32 := H 12 3 h13 h14 h15 (by decide)
-  have h17 : a 17 = 33 := H 13 0 h14 h15 h16 (by decide)
-  have h18 : a 18 = 34 := H 14 0 h15 h16 h17 (by decide)
-  have h19 : a 19 = 38 := H 15 3 h16 h17 h18 (by decide)
-  have h20 : a 20 = 39 := H 16 0 h17 h18 h19 (by decide)
-  have h21 : a 21 = 40 := H 17 0 h18 h19 h20 (by decide)
-  have h22 : a 22 = 44 := H 18 3 h19 h20 h21 (by decide)
-  have h23 : a 23 = 45 := H 19 0 h20 h21 h22 (by decide)
-  have h24 : a 24 = 46 := H 20 0 h21 h22 h23 (by decide)
-  have h25 : a 25 = 51 := H 21 4 h22 h23 h24 (by decide)
-  have h26 : a 26 = 52 := H 22 0 h23 h24 h25 (by decide)
-  have h27 : a 27 = 56 := H 23 3 h24 h25 h26 (by decide)
-  have h28 : a 28 = 57 := H 24 0 h25 h26 h27 (by decide)
-  have h29 : a 29 = 58 := H 25 0 h26 h27 h28 (by decide)
-  have h30 : a 30 = 62 := H 26 3 h27 h28 h29 (by decide)
-  have h31 : a 31 = 63 := H 27 0 h28 h29 h30 (by decide)
-  have h32 : a 32 = 64 := H 28 0 h29 h30 h31 (by decide)
-  have h33 : a 33 = 68 := H 29 3 h30 h31 h32 (by decide)
-  have h34 : a 34 = 69 := H 30 0 h31 h32 h33 (by decide)
-  have h35 : a 35 = 70 := H 31 0 h32 h33 h34 (by decide)
-  have h36 : a 36 = 74 := H 32 3 h33 h34 h35 (by decide)
-  have h37 : a 37 = 75 := H 33 0 h34 h35 h36 (by decide)
-  have h38 : a 38 = 76 := H 34 0 h35 h36 h37 (by decide)
-  have h39 : a 39 = 81 := H 35 4 h36 h37 h38 (by decide)
-  have h40 : a 40 = 82 := H 36 0 h37 h38 h39 (by decide)
-  have h41 : a 41 = 86 := H 37 3 h38 h39 h40 (by decide)
-  have h42 : a 42 = 87 := H 38 0 h39 h40 h41 (by decide)
-  have h43 : a 43 = 88 := H 39 0 h40 h41 h42 (by decide)
-  have h44 : a 44 = 92 := H 40 3 h41 h42 h43 (by decide)
-  have h45 : a 45 = 93 := H 41 0 h42 h43 h44 (by decide)
-  have h46 : a 46 = 94 := H 42 0 h43 h44 h45 (by decide)
-  have h47 : a 47 = 98 := H 43 3 h44 h45 h46 (by decide)
-  have h48 : a 48 = 99 := H 44 0 h45 h46 h47 (by decide)
-  have h49 : a 49 = 100 := H 45 0 h46 h47 h48 (by decide)
-  have h50 : a 50 = 104 := H 46 3 h47 h48 h49 (by decide)
-  have h51 : a 51 = 105 := H 47 0 h48 h49 h50 (by decide)
-  have h52 : a 52 = 106 := H 48 0 h49 h50 h51 (by decide)
-  have h53 : a 53 = 111 := H 49 4 h50 h51 h52 (by decide)
-  have h54 : a 54 = 112 := H 50 0 h51 h52 h53 (by decide)
-  have h55 : a 55 = 116 := H 51 3 h52 h53 h54 (by decide)
-  have h56 : a 56 = 117 := H 52 0 h53 h54 h55 (by decide)
-  have h57 : a 57 = 118 := H 53 0 h54 h55 h56 (by decide)
-  have h58 : a 58 = 122 := H 54 3 h55 h56 h57 (by decide)
-  have h59 : a 59 = 123 := H 55 0 h56 h57 h58 (by decide)
-  have h60 : a 60 = 124 := H 56 0 h57 h58 h59 (by decide)
-  have h61 : a 61 = 128 := H 57 3 h58 h59 h60 (by decide)
-  have h62 : a 62 = 129 := H 58 0 h59 h60 h61 (by decide)
-  have h63 : a 63 = 130 := H 59 0 h60 h61 h62 (by decide)
-  have h64 : a 64 = 134 := H 60 3 h61 h62 h63 (by decide)
-  have h65 : a 65 = 135 := H 61 0 h62 h63 h64 (by decide)
-  have h66 : a 66 = 136 := H 62 0 h63 h64 h65 (by decide)
-  have h67 : a 67 = 141 := H 63 4 h64 h65 h66 (by decide)
-  have h68 : a 68 = 142 := H 64 0 h65 h66 h67 (by decide)
-  have h69 : a 69 = 146 := H 65 3 h66 h67 h68 (by decide)
-  have h70 : a 70 = 147 := H 66 0 h67 h68 h69 (by decide)
-  have h71 : a 71 = 148 := H 67 0 h68 h69 h70 (by decide)
-  have h72 : a 72 = 152 := H 68 3 h69 h70 h71 (by decide)
-  have h73 : a 73 = 153 := H 69 0 h70 h71 h72 (by decide)
-  have h74 : a 74 = 154 := H 70 0 h71 h72 h73 (by decide)
-  have h75 : a 75 = 158 := H 71 3 h72 h73 h74 (by decide)
-  have h76 : a 76 = 159 := H 72 0 h73 h74 h75 (by decide)
-  have h77 : a 77 = 160 := H 73 0 h74 h75 h76 (by decide)
-  have h78 : a 78 = 164 := H 74 3 h75 h76 h77 (by decide)
-  have h79 : a 79 = 165 := H 75 0 h76 h77 h78 (by decide)
-  have h80 : a 80 = 166 := H 76 0 h77 h78 h79 (by decide)
-  have h81 : a 81 = 171 := H 77 4 h78 h79 h80 (by decide)
-  have h82 : a 82 = 172 := H 78 0 h79 h80 h81 (by decide)
-  have h83 : a 83 = 176 := H 79 3 h80 h81 h82 (by decide)
-  have h84 : a 84 = 177 := H 80 0 h81 h82 h83 (by decide)
-  have h85 : a 85 = 178 := H 81 0 h82 h83 h84 (by decide)
-  have h86 : a 86 = 182 := H 82 3 h83 h84 h85 (by decide)
-  have h87 : a 87 = 183 := H 83 0 h84 h85 h86 (by decide)
-  have h88 : a 88 = 184 := H 84 0 h85 h86 h87 (by decide)
-  have h89 : a 89 = 188 := H 85 3 h86 h87 h88 (by decide)
-  have h90 : a 90 = 189 := H 86 0 h87 h88 h89 (by decide)
-  have h91 : a 91 = 190 := H 87 0 h88 h89 h90 (by decide)
-  have h92 : a 92 = 194 := H 88 3 h89 h90 h91 (by decide)
-  have h93 : a 93 = 195 := H 89 0 h90 h91 h92 (by decide)
-  have h94 : a 94 = 196 := H 90 0 h91 h92 h93 (by decide)
-  have h95 : a 95 = 201 := H 91 4 h92 h93 h94 (by decide)
-  have h96 : a 96 = 202 := H 92 0 h93 h94 h95 (by decide)
-  have h97 : a 97 = 203 := H 93 0 h94 h95 h96 (by decide)
-  have key := h 97 (by norm_num)
-  rw [show 97 - 1 = 96 from rfl, show 97 - 14 = 83 from rfl, show 97 - 15 = 82 from rfl, h97, h96, h83, h82] at key
-  norm_num at key
+  let term (n : ℕ) := ([0, 1, 2, 3, 4, 8, 9, 10, 14, 15, 16, 21, 22, 26, 27, 28, 32, 33, 34, 38, 39, 40, 44, 45, 46, 51, 52, 56, 57, 58, 62, 63, 64, 68, 69, 70, 74, 75, 76, 81, 82, 86, 87, 88, 92, 93, 94, 98, 99, 100, 104, 105, 106, 111, 112, 116, 117, 118, 122, 123, 124, 128, 129, 130, 134, 135, 136, 141, 142, 146, 147, 148, 152, 153, 154, 158, 159, 160, 164, 165, 166, 171, 172, 176, 177, 178, 182, 183, 184, 188, 189, 190, 194, 195, 196, 201, 202, 203] : List ℕ).getD n 0
+  let gap (j : ℕ) := term (j+4) - term (j+3) - 1
+  let good (j m : ℕ) := shared m (term (j+1)) (term (j+2)) (term (j+3)) ∈ ([1,2] : List ℕ)
+  have checks : ∀ i : Fin 94, let j := i.val
+      term (j+4) = term (j+3) + gap j + 1 ∧ good j (term (j+3) + gap j + 1) ∧
+        ∀ d < gap j, ¬ good j (term (j+3) + 1 + d) := by decide +kernel
+  have correct (n : ℕ) : n ≤ 97 → a n = term n := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro bound
+      rcases n with _ | _ | _ | _ | j
+      · rfl
+      · rfl
+      · rfl
+      · rfl
+      · obtain ⟨value, hit, firstHit⟩ := checks ⟨j, by omega⟩
+        rw [value]
+        apply H j (gap j) (ih _ (by omega) (by omega)) (ih _ (by omega) (by omega)) (ih _ (by omega) (by omega))
+        simpa [good] using And.intro hit firstHit
+  have key := h 97 (by decide)
+  rw [correct 97 (by decide), correct (97-1) (by decide), correct (97-14) (by decide),
+    correct (97-15) (by decide)] at key
+  exact absurd key (by decide +kernel)

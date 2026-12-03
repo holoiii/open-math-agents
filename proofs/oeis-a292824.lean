@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a292824
 import Mathlib
+-- oeis-a292824: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 -- Problem: A292824: Decimal expansion of Product_{k>=1} (1 - exp(-Pi*(2*k-1))).
 -- Upstream: formal-conjectures statements/oeis-a292824.lean:0 (declaration OMA.S_oeis_a292824.main)
@@ -181,31 +183,6 @@ private lemma euler_split (q : ℂ) (hq : ‖q‖ < 1) :
   have ho := subprod hq (fun k => 2*k+1) (by intro a b h; dsimp at h; omega)
   have h := tprod_even_mul_odd (f := fun n : ℕ => 1 - q ^ (n+1)) he ho
   simpa only [eulerF, ← pow_mul, Nat.mul_add, Nat.mul_one, Nat.add_assoc] using h
-
-lemma euler_parity (q : ℂ) (hq : ‖q‖ < 1) :
-    eulerF q * eulerF (-q) * eulerF (q^4) = eulerF (q^2) ^ 3 := by
-  have hneg : ‖-q‖ < 1 := by simpa
-  have hsq : ‖q^2‖ < 1 := by rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq (by decide)
-  have ha := euler_split q hq
-  have hb := euler_split (-q) hneg
-  have hc := euler_split (q^2) hsq
-  have hc4 : (q^2)^2 = q^4 := by ring
-  rw [hc4] at hc
-  rw [neg_sq] at hb
-  have hopen := subprod hq (fun k => 2*k) (by intro a b h; dsimp at h; omega)
-  have hnegn := subprod hneg (fun k => 2*k) (by intro a b h; dsimp at h; omega)
-  have hodd : (∏' k : ℕ, (1-q^(2*k+1))) * (∏' k : ℕ, (1-(-q)^(2*k+1))) =
-      ∏' k : ℕ, (1 - (q^2)^(2*k+1)) := by
-    rw [← hopen.tprod_mul hnegn]
-    apply tprod_congr
-    intro k
-    rw [(show Odd (2*k+1) from ⟨k, rfl⟩).neg_pow]
-    rw [← pow_mul, Nat.mul_comm 2 (2*k+1), pow_mul]
-    ring
-  rw [← ha, ← hb]
-  calc
-    _ = ((∏' k : ℕ, (1-q^(2*k+1))) * (∏' k : ℕ, (1-(-q)^(2*k+1)))) * eulerF (q^4) * eulerF (q^2)^2 := by ring
-    _ = _ := by rw [hodd, hc]; ring
 
 end A081362Work
 
